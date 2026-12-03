@@ -251,7 +251,9 @@ export function Moment({
   const startedManual = useRef(!autoplay);
   const [bx, by] = def.box ?? [70, 55];
 
-  if (!autoplay && !manual.current) {
+  // controlled props always win over autoplay
+  const controlled = (def.mode === 'toggle' && onProp !== undefined) || (def.mode === 'value' && valueProp !== undefined);
+  if ((!autoplay || controlled) && !manual.current) {
     const t = clock();
     manual.current = {
       k: 0,
