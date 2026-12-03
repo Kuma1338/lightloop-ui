@@ -1,0 +1,9 @@
+node_modules
+site
+test-results
+playwright-report
+.compare
+reference
+*.log
+.DS_Store
+.scratch

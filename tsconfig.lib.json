@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist/types",
+    "rootDir": "src/lib",
+    "types": []
+  },
+  "include": [
+    "src/lib"
+  ],
+  "exclude": [
+    "src/lib/entry.ts",
+    "src/lib/css.d.ts"
+  ]
+}
