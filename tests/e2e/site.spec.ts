@@ -97,7 +97,7 @@ test('inspector: every component passes its self-test and layout checks', async 
   test.setTimeout(90_000);
   await page.goto('/?inspect');
   await expect(page.getByRole('tab')).toHaveCount(9);
-  const tabs = page.getByRole('tab');
+  const tabs = page.locator('.ins-tabs [role=tab]');
   for (let i = 0; i < 9; i++) {
     await tabs.nth(i).click();
     const card = page.locator('.ins-card').filter({ hasText: '单独操作' });
@@ -155,7 +155,7 @@ test('moments inspector: all 36 self-tests and layout checks pass', async ({ pag
   test.skip(info.project.name !== 'desktop', 'one run is enough');
   test.setTimeout(240_000);
   await page.goto('/?inspect&set=moments');
-  const tabs = page.getByRole('tab');
+  const tabs = page.locator('.ins-tabs [role=tab]');
   await expect(tabs).toHaveCount(36);
   for (let i = 0; i < 36; i++) {
     await tabs.nth(i).click();
@@ -169,3 +169,52 @@ test('moments inspector: all 36 self-tests and layout checks pass', async ({ pag
   await expect(layout.locator('.ins-results li').first()).toBeVisible();
   expect(await layout.locator('.ins-results li.is-fail').allInnerTexts()).toEqual([]);
 });
+
+test('glass page renders all components with WebGL and no overflow', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('/?set=glass');
+  await expect(page.locator('.gb [data-tile]')).toHaveCount(6);
+  await expect(page.locator('#glass .g-item')).toHaveCount(7);
+  await page.waitForTimeout(800);
+  // the WebGL dock canvas has drawn something
+  const drawn = await page.evaluate(() => {
+    const c = document.querySelector('.gb [data-tile="dock"] canvas') as HTMLCanvasElement;
+    const d = document.createElement('canvas');
+    d.width = 40;
+    d.height = 20;
+    const x = d.getContext('2d')!;
+    x.drawImage(c, 0, 0, 40, 20);
+    return x.getImageData(0, 0, 40, 20).data.some((v) => v > 0);
+  });
+  expect(drawn).toBe(true);
+  // gallery dock is interactive
+  const tab = page.locator('#glass .lg-dock [role=tab]').nth(3);
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+for (const set of ['glass', 'orb'] as const) {
+  test(`${set} inspector: self-tests and layout checks pass`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    test.setTimeout(120_000);
+    await page.goto(`/?inspect&set=${set}`);
+    const tabs = page.locator('.ins-tabs [role=tab]');
+    const n = await tabs.count();
+    expect(n).toBe(set === 'glass' ? 6 : 1);
+    for (let i = 0; i < n; i++) {
+      await tabs.nth(i).click();
+      const card = page.locator('.ins-card').filter({ hasText: '单独操作' });
+      await card.getByRole('button', { name: '运行自动测试' }).click();
+      await expect(card.getByRole('button', { name: '运行自动测试' })).toBeEnabled({ timeout: 30_000 });
+      expect(await card.locator('.ins-results li.is-fail').allInnerTexts(), await tabs.nth(i).innerText()).toEqual([]);
+    }
+    const layout = page.locator('.ins-card').filter({ hasText: '整板布局检查' });
+    await layout.getByRole('button', { name: '重新检查' }).click();
+    await expect(layout.locator('.ins-results li').first()).toBeVisible();
+    expect(await layout.locator('.ins-results li.is-fail').allInnerTexts()).toEqual([]);
+  });
+}

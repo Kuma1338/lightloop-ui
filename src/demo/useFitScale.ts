@@ -2,7 +2,7 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 import { STAGE_H, STAGE_W } from './Showcase';
 
 /** Scales the fixed 1080×1350 artboard to fit its container. */
-export function useFitScale(ref: RefObject<HTMLDivElement | null>) {
+export function useFitScale(ref: RefObject<HTMLDivElement | null>, W = STAGE_W, H = STAGE_H) {
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -10,7 +10,7 @@ export function useFitScale(ref: RefObject<HTMLDivElement | null>) {
     const fit = () => {
       const w = el.clientWidth;
       const h = window.innerHeight - 96;
-      setScale(Math.min(1, w / STAGE_W, Math.max(0.42, h / STAGE_H)));
+      setScale(Math.min(1, w / W, Math.max(0.42, h / H)));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -20,7 +20,7 @@ export function useFitScale(ref: RefObject<HTMLDivElement | null>) {
       ro.disconnect();
       window.removeEventListener('resize', fit);
     };
-  }, [ref]);
+  }, [ref, W, H]);
   return scale;
 }
 

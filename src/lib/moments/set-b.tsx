@@ -112,7 +112,11 @@ export const slider: MomentDef = {
           const rect = svg.getBoundingClientRect();
           const toV = (cx: number) => ((cx - rect.left) / rect.width * 140 - 70 + 44) / 88.5;
           set(toV(ev.clientX));
-          (ev.target as Element).setPointerCapture?.(ev.pointerId);
+          try {
+            (ev.target as Element).setPointerCapture(ev.pointerId);
+          } catch {
+            /* synthetic or already released pointer */
+          }
           const move = (m: PointerEvent) => set(toV(m.clientX));
           const up = () => {
             window.removeEventListener('pointermove', move);

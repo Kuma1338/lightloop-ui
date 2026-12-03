@@ -24,6 +24,7 @@ const url = opt('url', 'http://localhost:5173');
 const out = opt('out', '.compare/ours');
 const lead = Number(opt('lead', '1'));
 const set = opt('set', '');
+const [VW, VH] = opt('size', '1080x1350').split('x').map(Number);
 const seqFrom = opt('from', null);
 const seqTo = opt('to', null);
 const seqStep = Number(opt('step', '0.1'));
@@ -35,7 +36,7 @@ if (!times.length && seqFrom === null) {
 
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
-const context = await browser.newContext({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+const context = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
 
 async function openAt(start) {
   const page = await context.newPage();
@@ -58,7 +59,7 @@ if (seqFrom !== null) {
     if (ms > 0) await page.clock.runFor(ms);
     await page.waitForTimeout(60);
     const file = path.join(out, `${t.toFixed(3)}.png`);
-    await page.screenshot({ path: file, clip: { x: 0, y: 0, width: 1080, height: 1350 } });
+    await page.screenshot({ path: file, clip: { x: 0, y: 0, width: VW, height: VH } });
   }
   console.log(`captured ${a}→${b} every ${seqStep}s → ${out}`);
   await browser.close();
@@ -81,7 +82,7 @@ for (const t of times) {
   // give the compositor a real frame to present the final state
   await page.waitForTimeout(120);
   const file = path.join(out, `${t.toFixed(3)}.png`);
-  await page.screenshot({ path: file, clip: { x: 0, y: 0, width: 1080, height: 1350 } });
+  await page.screenshot({ path: file, clip: { x: 0, y: 0, width: VW, height: VH } });
   const at = await page.evaluate(() => window.__lightloop.time());
   console.log(`t=${t.toFixed(3)} (stage ${at.toFixed(3)}) → ${file}`);
   await page.close();

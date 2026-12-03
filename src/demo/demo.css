@@ -566,6 +566,7 @@ select.btn {
 }
 .ins-sandbox {
   min-height: 320px;
+  overflow: hidden;
   display: grid;
   place-items: center;
   border-radius: 12px;
@@ -808,4 +809,107 @@ select.btn {
   flex: none;
   font-size: 11px;
   color: #8a8f97;
+}
+
+/* ───────────── glass boards ───────────── */
+
+.gb {
+  background: #000;
+  display: grid;
+  grid-template-columns: 640px 640px;
+  grid-template-rows: repeat(3, 360px);
+  overflow: hidden;
+}
+.gb-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+}
+.gb-tile.is-light {
+  background: #ffffff;
+}
+.gb-tile.is-paper {
+  background: #f6f7f9;
+}
+.gb-tile.is-dark {
+  background: #060709;
+}
+.gb-tile.is-dots::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+  pointer-events: none;
+}
+.gb-tile.is-paper.is-dots::before {
+  background-image: radial-gradient(circle, rgb(40 60 90 / 0.08) 1px, transparent 1.3px);
+}
+.ob {
+  background: radial-gradient(120% 90% at 70% 10%, #252525, #191919 60%, #161616);
+  overflow: hidden;
+}
+.ob-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, rgb(0 0 0 / 0.55) 2px, transparent 2px),
+    linear-gradient(180deg, rgb(0 0 0 / 0.55) 2px, transparent 2px);
+  background-size: 241px 240px;
+  background-position: 177px -2px;
+}
+
+/* ───────────── glass site ───────────── */
+.gl-demo.is-light {
+  background: radial-gradient(80% 70% at 50% 45%, #ffffff, #eef3f7);
+}
+.gl-demo.is-dark {
+  background: radial-gradient(80% 70% at 50% 45%, #0d1117, #050608);
+}
+.gl-demo {
+  overflow: hidden;
+}
+.gl-fit {
+  width: 100%;
+  justify-self: stretch;
+}
+.gl-col {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  width: 100%;
+}
+.gl-col small {
+  color: #6b7280;
+  font-size: 12.5px;
+}
+.gl-demo.is-dark .gl-col small {
+  color: #9aa3ad;
+}
+.gl-zh {
+  color: #9a9fa7;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* inspector: the set switch scrolls sideways instead of wrapping, and the bar is not sticky */
+.ins .bar {
+  position: static;
+}
+.ins .bar .seg {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ins .bar .seg::-webkit-scrollbar {
+  display: none;
+}
+.set-switch {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.set-switch::-webkit-scrollbar {
+  display: none;
 }

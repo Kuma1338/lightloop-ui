@@ -92,7 +92,11 @@ export function GlowSlider({
         onPointerDown={(e) => {
           if (disabled) return;
           setDragging(true);
-          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          try {
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          } catch {
+            /* synthetic or already released pointer */
+          }
           fromPointer(e);
         }}
         onPointerMove={(e) => dragging.current && fromPointer(e)}

@@ -35,8 +35,11 @@ function useTransport(video: HTMLVideoElement | null, hasVideo: boolean, LOOP: n
   }, [hasVideo, video]);
 
   // both reference clips are 12 s long
-  const wrap = (t: number) => ((t % 12) + 12) % 12;
-  void LOOP;
+  // wrap within the reference clip (fallback: two board loops)
+  const wrap = (t: number) => {
+    const len = video && hasVideo && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : LOOP * 2;
+    return ((t % len) + len) % len;
+  };
 
   /** Jump straight to `t` (fast, used while dragging and for single forward frames). */
   const seek = useCallback(
@@ -259,8 +262,8 @@ export function Inspect({ setId = 'halo' }: { setId?: string }) {
             >
               <div
                 style={{
-                  width: STAGE_W,
-                  height: STAGE_H,
+                  width: Math.max(STAGE_W, box.x + box.w),
+                  height: Math.max(STAGE_H, box.y + box.h),
                   transformOrigin: '0 0',
                   transform: `scale(${scale}) translate(${-box.x}px, ${-box.y}px)`,
                 }}
@@ -277,6 +280,34 @@ export function Inspect({ setId = 'halo' }: { setId?: string }) {
         <SandboxPanel key={cell.key} cell={cell} S={S} />
         <LayoutPanel board={board} S={S} />
       </main>
+    </div>
+  );
+}
+
+/** Scales its content down (never up) so wide components fit narrow screens. */
+function FitWidth({ children }: { children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ s: 1, h: 0 });
+  useEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i) return;
+    const measure = () => {
+      const s = Math.min(1, o.clientWidth / Math.max(1, i.scrollWidth));
+      setFit({ s, h: i.offsetHeight * s });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(o);
+    ro.observe(i);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={outer} style={{ width: '100%', overflow: 'hidden', height: fit.s < 1 ? fit.h : undefined }}>
+      <div ref={inner} style={{ width: 'max-content', margin: '0 auto', transform: fit.s < 1 ? `scale(${fit.s})` : undefined, transformOrigin: 'top left', display: 'grid', placeItems: 'center' }}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -452,7 +483,7 @@ function SandboxPanel({ cell, S }: { cell: CellSpec; S: InspectSet }) {
         单独操作 <small>可以直接上手试；“自动测试”会在这里依次点按、输入并检查结果</small>
       </h3>
       <div className="ins-sandbox" ref={root}>
-        {node}
+        <FitWidth>{node}</FitWidth>
       </div>
       <div className="ins-row">
         <button className="btn" onClick={run} disabled={running}>

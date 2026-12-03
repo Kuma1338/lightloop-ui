@@ -2,9 +2,9 @@
 
 # Lightloop UI
 
-**九个会发光的 React 控件，一束在它们之间循环穿行的光；外加 36 个单色微交互。**
+**九个会发光的 React 控件，一束在它们之间循环穿行的光；36 个单色微交互；7 个液态玻璃组件。**
 
-Nine glowing React controls with one beam of light looping through them — plus 36 monochrome micro-interactions.
+Nine glowing React controls with one beam of light looping through them — plus 36 monochrome micro-interactions and 7 liquid-glass components.
 
 [![CI](https://github.com/Kuma1338/lightloop-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kuma1338/lightloop-ui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
@@ -14,6 +14,10 @@ Nine glowing React controls with one beam of light looping through them — plus
 <img src="docs/showcase.gif" width="400" alt="第一集：九个发光控件，一束光在它们之间穿行" /> <img src="docs/moments.gif" width="400" alt="第二集：36 个单色微交互" />
 
 第一集 · 光之巡游　　　　　　　　　　　　第二集 · 36 微交互（[在线](https://kuma1338.github.io/lightloop-ui/?set=moments)）
+
+<img src="docs/glass.gif" width="480" alt="第三集：液态玻璃" />
+
+第三集 · 液态玻璃（[在线](https://kuma1338.github.io/lightloop-ui/?set=glass)）
 
 </div>
 
@@ -132,6 +136,31 @@ import { Moment, MomentCard, MOMENTS, like, toggleSwitch, stepper } from 'lightl
 - 动画全部跟随舞台时钟：放进 `LightStage` 后，暂停 / 拖动时间轴会让过渡停在中间状态，也能用假时钟逐帧截图。
 - 自定义一个新交互：写一个 `draw(state)` 函数（拿到 `t / on / e / v` 等数值，返回 SVG），再交给 `<Moment def={...} />` 即可。
 
+## 第三集：液态玻璃（Liquid Glass）
+
+折射、放大、色散、高光与阴影都在 WebGL 片元着色器里实时计算（`GlassRenderer`）；浏览器不支持 WebGL 时自动降级为磨砂玻璃。
+
+| 组件 | 说明 | 交互 / 无障碍 |
+| --- | --- | --- |
+| `GlassDock` | 一滴玻璃在图标间滑动，前沿先走、后沿跟上，滑动时被拉长并出现色散 | `role="tablist"`，点击 / ← → |
+| `CommandBar` | 深色命令栏，建议命令滚动轮换，一束光沿边框巡游 | 可输入，回车触发 `onRun` |
+| `FocalDial` | 焦距刻度尺，中心附近刻度更亮更长 | `role="slider"`，拖动 / 方向键（Shift 加速）/ Home / End |
+| `LensText` | 玻璃球透镜在大字上漂浮：倒像、放大、色散 | 拖动透镜 |
+| `GlassButton` | Deploy → 玻璃随进度灌满 → ✓ Complete + 光环 | 点击；`progress` 可受控；`onAction` / `onComplete`；进度用 `role="status"` 播报 |
+| `AtomOrbit` | 发光原子核 + 三条带刻度轨道，电子拖彗尾 | 纯展示 |
+| `OrbNav` / `PlasmaOrb` | 深色导航栏，左侧玻璃球内光丝流动 | 按钮，`aria-current` 标记当前项 |
+
+```tsx
+import { GlassDock, GlassButton, FocalDial, OrbNav } from 'lightloop-ui';
+
+<GlassDock value={tab} onValueChange={setTab} />
+<GlassButton label="Deploy" onAction={start} onComplete={done} />
+<FocalDial value={mm} onValueChange={setMm} min={12} max={120} />
+<OrbNav items={[{ id: 'home', label: 'Home', icon: 'home' }]} value="home" />
+```
+
+展示板 `?set=glass`（六格，5 秒循环）与 `?set=orb`（玻璃球导航）按原片节奏自动演示；`FocalDial` 的数值曲线、`GlassButton` 的进度曲线、`LensText` 的 8 字路线都是从原片逐帧测出来的。
+
 ## 主题
 
 所有颜色和字体都是 CSS 变量，可以全局覆盖，也可以只改某一个控件：
@@ -166,7 +195,7 @@ npm run build        # 构建组件库 dist/ 和演示站 site/
 
 ### 逐个检查页
 
-演示站顶部的“逐个检查”（`?inspect`，第二集为 `?inspect&set=moments`）可以逐个组件和原片对照：
+演示站顶部的“逐个检查”（`?inspect`；第二集 `?inspect&set=moments`；第三集 `?inspect&set=glass`、`?inspect&set=orb`）可以逐个组件和原片对照：
 
 - 原片与复刻共用一条时间轴：播放、暂停、逐帧、0.1×～1× 慢放，定格时会先回退 0.8 秒再播到目标时刻，保证过渡状态精确；
 - 四种对比方式：并排、叠加（可调不透明度）、差异（颜色相减，对齐的地方会变黑）、卷帘；
@@ -174,14 +203,14 @@ npm run build        # 构建组件库 dist/ 和演示站 site/
 - 单独操作区：每个组件一个可以直接上手的实例，外加一键自动测试（点击、键盘、输入、拖动，并检查对齐）；
 - 整板布局检查：每个控件外框与原片的像素偏差、是否越界或压住标题、文字是否被截断、光点是否在绘制、帧率。
 
-本地开发时把原视频放到 `reference/halo.mp4`（第二集：`reference/moments.mp4`）会自动加载；线上演示站不带原片，可以在页面里选择本地视频文件。
+本地开发时把原视频放到 `reference/halo.mp4`（第二集 `reference/moments.mp4`，第三集 `reference/glass.mp4`、`reference/orb.mp4`）会自动加载；线上演示站不带原片，可以在页面里选择本地视频文件。
 
 ### 逐帧对比工具
 
 复刻时用了两个脚本，把演示动画和参考视频逐帧对齐：
 
 ```bash
-# 在 Playwright 假时钟下，把 1080×1350 的展示板停在任意时刻截图（第二集加 --set moments）
+# 在 Playwright 假时钟下，把展示板停在任意时刻截图（第二集 --set moments；第三集 --set glass --size 1280x1080 / --set orb --size 836x718）
 node tools/capture.mjs --out .compare/ours 0 0.5 1.25
 node tools/capture.mjs --out .compare/seq --from 0 --to 5.9 --step 0.1
 
@@ -195,7 +224,7 @@ node tools/compare.mjs --layout moments --ref reference/moments-frames --ours .c
 
 ## 致谢与声明
 
-灵感来自 [@guanmo_ai](https://x.com/guanmo_ai) 的 “UI Moments” 系列：动效短片 [*Halo*](https://x.com/guanmo_ai/status/2128362845935157712) 与 [36 个微交互合集](https://x.com/guanmo_ai/status/2128463722331177437)。本项目是对这种视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材。名称、文案和品牌元素也都换成了自己的。
+灵感来自 [@guanmo_ai](https://x.com/guanmo_ai) 的 “UI Moments” 系列：动效短片 [*Halo*](https://x.com/guanmo_ai/status/2128362845935157712) 与 [36 个微交互合集](https://x.com/guanmo_ai/status/2128463722331177437)；第三集灵感来自 [@VaneAILab 的液态玻璃小交互](https://x.com/VaneAILab/status/2128352946853429381) 与 [@MONABLIZUIUX 的玻璃球导航](https://x.com/MONABLIZUIUX/status/2128401988773728405)。本项目是对这种视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材。名称、文案和品牌元素也都换成了自己的。
 
 ## English
 
@@ -218,6 +247,8 @@ import 'lightloop-ui/style.css';
 
 **Set 2 — Moments:** 36 monochrome SVG micro-interactions (toggles, one-shot cycles, loaders and value controls) driven by one `Moment` component: `<Moment def={like} autoplay={false} onToggle={…} />`. Autoplay replays timings measured from the reference clip; any tap hands the tile to the user.
 
-Inspired by the "UI Moments" series by [@guanmo_ai](https://x.com/guanmo_ai) (*Halo* and the 36-interaction set). This is an independent implementation: written from scratch, with no original code or assets, and its own names and copy.
+**Set 3 — Liquid glass:** `GlassDock`, `CommandBar`, `FocalDial`, `LensText`, `GlassButton`, `AtomOrbit` and `OrbNav`/`PlasmaOrb`; refraction, magnification, dispersion and highlights are computed in a WebGL fragment shader (`GlassRenderer`) with a frosted fallback.
+
+Inspired by the "UI Moments" series by [@guanmo_ai](https://x.com/guanmo_ai) (*Halo* and the 36-interaction set), and by liquid-glass work from [@VaneAILab](https://x.com/VaneAILab/status/2128352946853429381) and [@MONABLIZUIUX](https://x.com/MONABLIZUIUX/status/2128401988773728405). This is an independent implementation: written from scratch, with no original code or assets, and its own names and copy.
 
 MIT © Kuma1338

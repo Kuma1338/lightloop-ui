@@ -3,17 +3,22 @@ import { Showcase, STAGE_H, STAGE_W } from './Showcase';
 import { Gallery } from './Gallery';
 import { Inspect } from './inspect/Inspect';
 import { MomentsBoard } from './MomentsBoard';
+import { GlassBoard, OrbBoard } from './GlassBoard';
 import { MomentsSite } from './MomentsSite';
+import { GlassSite } from './GlassSite';
 import { useFitScale } from './useFitScale';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
 const INSPECT = params.has('inspect');
-const SET = params.get('set') === 'moments' ? 'moments' : 'halo';
+const SET_PARAM = params.get('set');
+const SET = SET_PARAM === 'moments' || SET_PARAM === 'glass' || SET_PARAM === 'orb' ? SET_PARAM : 'halo';
 const T0 = Number(params.get('t') ?? 0) || 0;
 
 export function App() {
   if (CAPTURE) {
+    if (SET === 'glass') return <div className="capture" style={{ width: 1280, height: 1080 }}><GlassBoard timeOffset={T0} /></div>;
+    if (SET === 'orb') return <div className="capture" style={{ width: 836, height: 718 }}><OrbBoard timeOffset={T0} /></div>;
     return <div className="capture">{SET === 'moments' ? <MomentsBoard timeOffset={T0} /> : <Showcase mode="film" timeOffset={T0} />}</div>;
   }
   if (INSPECT) return <Inspect setId={SET} />;
@@ -29,12 +34,16 @@ function SetSwitch() {
       <a role="radio" aria-checked={SET === 'moments'} href="?set=moments" className="seg-link">
         第二集 · 36 微交互
       </a>
+      <a role="radio" aria-checked={SET === 'glass' || SET === 'orb'} href="?set=glass" className="seg-link">
+        第三集 · 液态玻璃
+      </a>
     </div>
   );
 }
 
 function Site() {
   if (SET === 'moments') return <MomentsSite setSwitch={<SetSwitch />} />;
+  if (SET === 'glass' || SET === 'orb') return <GlassSite setSwitch={<SetSwitch />} />;
   return <HaloSite />;
 }
 
