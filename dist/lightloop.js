@@ -22,8 +22,8 @@ function g(e) {
 function _() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-// src/lib/core/math.ts
-var v = (e, t = 0, n = 1) => Math.min(n, Math.max(t, e)), y = (e, t) => (e % t + t) % t, b = (e) => e, x = (e) => e < .5 ? 4 * e * e * e : 1 - (-2 * e + 2) ** 3 / 2, S = (e) => 1 - (1 - e) ** 3, C = (e) => 1 + 2.4 * (e - 1) ** 3 + 1.4 * (e - 1) ** 2, w = typeof window < "u" ? i : r;
+// src/lib/core/stageClock.ts
+var v = e(null), y = (e, t = 0, n = 1) => Math.min(n, Math.max(t, e)), b = (e, t) => (e % t + t) % t, x = (e) => e, S = (e) => e < .5 ? 4 * e * e * e : 1 - (-2 * e + 2) ** 3 / 2, C = (e) => 1 + 2.4 * (e - 1) ** 3 + 1.4 * (e - 1) ** 2, w = typeof window < "u" ? i : r;
 function T(e, t = !0) {
 	let n = o(e);
 	w(() => {
@@ -32,34 +32,39 @@ function T(e, t = !0) {
 		if (t) return g((e) => n.current(e));
 	}, [t]);
 }
-function E(e, { duration: t = .35, ease: n = x } = {}) {
-	let [i, a] = s(e), c = o({
+function E(e, { duration: t = .35, ease: i = S } = {}) {
+	let [a, c] = s(e), l = o({
 		from: e,
 		to: e,
 		start: 0,
 		current: e
-	}), l = o(n);
-	return l.current = n, r(() => {
-		let n = c.current;
+	}), u = o(i);
+	u.current = i;
+	let d = n(v), f = o(d ?? m);
+	return f.current = d ?? m, r(() => {
+		let n = l.current;
 		if (n.to === e) return;
-		if (n.from = n.current, n.to = e, n.start = m(), t <= 0 || _()) {
-			n.current = e, a(e);
+		if (n.from = n.current, n.to = e, n.start = f.current(), t <= 0 || _()) {
+			n.current = e, c(e);
 			return;
 		}
 		let r = null;
-		return r = g((e) => {
-			let i = v((e - n.start) / t);
-			n.current = n.from + (n.to - n.from) * l.current(i), a(n.current), i >= 1 && r && (r(), r = null);
+		return r = g(() => {
+			let e = f.current();
+			e < n.start && (n.start = e);
+			let i = y((e - n.start) / t);
+			n.current = n.from + (n.to - n.from) * u.current(i), c(n.current), i >= 1 && r && (r(), r = null);
 		}), () => {
 			r && r();
 		};
-	}, [e, t]), i;
+	}, [e, t]), a;
 }
 function D(e, n, r) {
-	let [i, a] = s(n), o = e !== void 0;
-	return [o ? e : i, t((e) => {
-		o || a(e), r?.(e);
-	}, [o, r])];
+	let [i, a] = s(n), c = e !== void 0, l = c ? e : i, u = o(l);
+	return u.current = l, [l, t((e) => {
+		let t = typeof e == "function" ? e(u.current) : e;
+		Object.is(t, u.current) || (u.current = t, c || a(t), r?.(t));
+	}, [c, r])];
 }
 // src/lib/core/route.ts
 var O = /* @__PURE__ */ d({
@@ -175,7 +180,7 @@ function M(e, t = 1.5) {
 	}), l(r + n, i + n, 2 * u, 3 * u), s;
 }
 function N(e, t) {
-	let n = v(t.at ?? .5);
+	let n = y(t.at ?? .5);
 	switch (t.side) {
 		case "top": return {
 			x: e.x + e.w * n,
@@ -205,11 +210,11 @@ function P(e, t) {
 }
 function F(e, t, n, r) {
 	let i = e.length, a = r === "cw" ? 1 : -1, o = t, s = [e[o]];
-	for (let t = 0; t < i && (o = y(o + a, i), s.push(e[o]), o !== n); t++);
+	for (let t = 0; t < i && (o = b(o + a, i), s.push(e[o]), o !== n); t++);
 	return s;
 }
 function I(e, t, n, r, i = 48) {
-	let a = v(Math.hypot(n.x - e.x, n.y - e.y) * .42, 12, 180), o = {
+	let a = y(Math.hypot(n.x - e.x, n.y - e.y) * .42, 12, 180), o = {
 		x: e.x + t.x * a,
 		y: e.y + t.y * a
 	}, s = {
@@ -248,7 +253,7 @@ function L(e) {
 function R(e, t, n) {
 	let r = e.legs.length;
 	if (!r || t <= 0) return null;
-	let i = y(n, r * t), a = Math.min(r - 1, Math.floor(i / t)), o = i - a * t, s = e.legs[a].path;
+	let i = b(n, r * t), a = Math.min(r - 1, Math.floor(i / t)), o = i - a * t, s = e.legs[a].path;
 	return {
 		leg: a,
 		inLeg: o,
@@ -260,10 +265,10 @@ function z(e, t, n, r, { rise: i = .18, fade: a = .55 } = {}) {
 	if (!o) return 0;
 	let s = o * t, c = e.legs[r];
 	if (!c) return 0;
-	let l = y(n - r * t, s), u = c.outlineLength / Math.max(1, c.path.length) * t;
-	if (l < u) return v(l / i);
+	let l = b(n - r * t, s), u = c.outlineLength / Math.max(1, c.path.length) * t;
+	if (l < u) return y(l / i);
 	let d = l - u, f = s - l, p = Math.exp(-d / a), m = f < i ? (1 - f / i) * .4 : 0;
-	return v(Math.max(p, m));
+	return y(Math.max(p, m));
 }
 // src/lib/core/cx.ts
 function B(...e) {
@@ -306,37 +311,39 @@ function ee(e, t) {
 		a[2] + (o[2] - a[2]) * i
 	];
 }
-function te({ route: e, legDuration: t = 1.5, comets: n = 2, trail: r = .6, trailColors: i = W, paused: s = !1, timeOffset: u = 0, spinSpeed: d = 22, offset: f = 6, className: p, style: h, children: g, ...v }) {
-	let b = o(null), x = o(null), S = o(/* @__PURE__ */ new Map()), C = o(null), w = o(null), E = o(null), D = o({
+function te({ route: e, legDuration: t = 1.5, comets: n = 2, trail: r = .6, trailColors: i = W, paused: s = !1, timeOffset: u = 0, clock: d, spinSpeed: f = 22, offset: p = 6, className: h, style: g, children: y, ...x }) {
+	let S = o(null), C = o(null), w = o(/* @__PURE__ */ new Map()), E = o(null), D = o(null), O = o(null), k = o({
 		timeOffset: u,
-		paused: s
+		paused: s,
+		clock: d
 	});
-	D.current = {
+	k.current = {
 		timeOffset: u,
-		paused: s
+		paused: s,
+		clock: d
 	};
-	let O = a(() => ({
+	let A = a(() => ({
 		register(e, t) {
-			return S.current.set(e, t), E.current = null, () => {
-				S.current.get(e) === t && S.current.delete(e), E.current = null;
+			return w.current.set(e, t), O.current = null, () => {
+				w.current.get(e) === t && w.current.delete(e), O.current = null;
 			};
 		},
 		time() {
-			return C.current === null && (C.current = m()), D.current.paused ? (w.current === null && (w.current = m() - C.current), w.current + D.current.timeOffset) : (w.current !== null && (C.current = m() - w.current, w.current = null), m() - C.current + D.current.timeOffset);
+			return k.current.clock ? k.current.clock() : (E.current === null && (E.current = m()), k.current.paused ? (D.current === null && (D.current = m() - E.current), D.current + k.current.timeOffset) : (D.current !== null && (E.current = m() - D.current, D.current = null), m() - E.current + k.current.timeOffset));
 		}
-	}), []), k = a(() => i.map(K), [i]);
+	}), []), j = a(() => i.map(K), [i]);
 	return T(() => {
-		let i = b.current, a = x.current;
+		let i = S.current, a = C.current;
 		if (!i || !a) return;
-		let o = O.time();
-		i.style.setProperty("--ll-spin", `${y(o * d, 360).toFixed(2)}deg`);
+		let o = A.time();
+		i.style.setProperty("--ll-spin", `${b(o * f, 360).toFixed(2)}deg`);
 		let s = i.getBoundingClientRect(), c = i.offsetWidth, l = i.offsetHeight;
 		if (!c || !l) return;
-		let u = s.width / c || 1, p = Math.min(2, (window.devicePixelRatio || 1) * u), m = Math.round(c * p), h = Math.round(l * p);
+		let u = s.width / c || 1, d = Math.min(2, (window.devicePixelRatio || 1) * u), m = Math.round(c * d), h = Math.round(l * d);
 		(a.width !== m || a.height !== h) && (a.width = m, a.height = h);
 		let g = [], v = [];
 		for (let t of e) {
-			let e = S.current.get(t);
+			let e = w.current.get(t);
 			if (!e) continue;
 			let n = e.el.querySelector("[data-ll-track]") ?? e.el, r = n.getBoundingClientRect(), i = r.width / u, a = r.height / u, o = {
 				x: (r.left - s.left) / u,
@@ -350,10 +357,10 @@ function te({ route: e, legDuration: t = 1.5, comets: n = 2, trail: r = .6, trai
 				enter: e.enter,
 				exit: e.exit,
 				dir: e.dir,
-				offset: e.offset ?? f
+				offset: e.offset ?? p
 			}), v.push(e);
 		}
-		let C = JSON.stringify(g.map((e) => [
+		let y = JSON.stringify(g.map((e) => [
 			Math.round(e.box.x * 2),
 			Math.round(e.box.y * 2),
 			Math.round(e.box.w * 2),
@@ -364,35 +371,35 @@ function te({ route: e, legDuration: t = 1.5, comets: n = 2, trail: r = .6, trai
 			e.dir,
 			e.offset
 		]));
-		E.current && E.current.key === C || (E.current = {
-			key: C,
+		O.current && O.current.key === y || (O.current = {
+			key: y,
 			route: L(g)
 		});
-		let w = E.current.route, T = a.getContext("2d");
+		let x = O.current.route, T = a.getContext("2d");
 		if (!T) return;
 		T.setTransform(1, 0, 0, 1, 0, 0), T.clearRect(0, 0, m, h);
-		let D = w.legs.length, A = _();
-		if (!D || A) {
+		let E = x.legs.length, D = _();
+		if (!E || D) {
 			v.forEach((e) => e.el.style.setProperty("--ll-hit", "0"));
 			return;
 		}
-		let j = D * t, M = Math.max(1, Math.floor(n));
+		let k = E * t, M = Math.max(1, Math.floor(n));
 		v.forEach((e, n) => {
 			let r = 0;
-			for (let e = 0; e < M; e++) r = Math.max(r, z(w, t, o + e * j / M, n));
+			for (let e = 0; e < M; e++) r = Math.max(r, z(x, t, o + e * k / M, n));
 			e.el.style.setProperty("--ll-hit", r.toFixed(3));
-		}), T.setTransform(p, 0, 0, p, 0, 0), T.globalCompositeOperation = "lighter", T.lineCap = "round", T.lineJoin = "round";
+		}), T.setTransform(d, 0, 0, d, 0, 0), T.globalCompositeOperation = "lighter", T.lineCap = "round", T.lineJoin = "round";
 		for (let e = 0; e < M; e++) {
-			let n = o + e * j / M, i = [];
+			let n = o + e * k / M, i = [];
 			for (let e = 0; e <= 96; e++) {
-				let a = R(w, t, n - e / 96 * r);
+				let a = R(x, t, n - e / 96 * r);
 				a && i.push(a.point);
 			}
 			if (i.length < 2) continue;
 			T.lineCap = "butt";
 			let a = (e, t) => {
 				for (let n = i.length - 1; n > 0; n -= 4) {
-					let r = Math.max(0, n - 4), a = (n + r) / 2 / 96, [o, s, c] = ee(k, a);
+					let r = Math.max(0, n - 4), a = (n + r) / 2 / 96, [o, s, c] = ee(j, a);
 					T.strokeStyle = `rgba(${o | 0},${s | 0},${c | 0},${t(a).toFixed(3)})`, T.lineWidth = e(a), T.beginPath(), T.moveTo(i[n].x, i[n].y);
 					for (let e = n - 1; e >= r; e--) T.lineTo(i[e].x, i[e].y);
 					T.stroke();
@@ -403,17 +410,20 @@ function te({ route: e, legDuration: t = 1.5, comets: n = 2, trail: r = .6, trai
 			c.addColorStop(0, "rgba(255,255,255,1)"), c.addColorStop(.14, "rgba(255,240,250,0.75)"), c.addColorStop(.38, "rgba(255,200,240,0.22)"), c.addColorStop(1, "rgba(255,190,235,0)"), T.fillStyle = c, T.beginPath(), T.arc(s.x, s.y, 26, 0, Math.PI * 2), T.fill(), T.fillStyle = "#fff", T.beginPath(), T.arc(s.x, s.y, 3, 0, Math.PI * 2), T.fill();
 		}
 	}), /* @__PURE__ */ c(V.Provider, {
-		value: O,
-		children: /* @__PURE__ */ l("div", {
-			ref: b,
-			className: B("ll-stage", p),
-			style: h,
-			...v,
-			children: [g, /* @__PURE__ */ c("canvas", {
-				ref: x,
-				className: "ll-stage__canvas",
-				"aria-hidden": "true"
-			})]
+		value: A,
+		children: /* @__PURE__ */ c(v.Provider, {
+			value: A.time,
+			children: /* @__PURE__ */ l("div", {
+				ref: S,
+				className: B("ll-stage", h),
+				style: g,
+				...x,
+				children: [y, /* @__PURE__ */ c("canvas", {
+					ref: C,
+					className: "ll-stage__canvas",
+					"aria-hidden": "true"
+				})]
+			})
 		})
 	});
 }
@@ -458,7 +468,7 @@ function q({ className: e }) {
 function re({ checked: e, defaultChecked: t = !1, onCheckedChange: n, label: r, onLabel: i = "ON", offLabel: a = "OFF", className: o, style: s, disabled: u, ...d }) {
 	let [f, p] = D(e, t, n), m = E(+!!f, {
 		duration: .42,
-		ease: x
+		ease: S
 	});
 	return /* @__PURE__ */ l("div", {
 		className: B("ll-switch", u && "is-disabled", o),
@@ -474,7 +484,7 @@ function re({ checked: e, defaultChecked: t = !1, onCheckedChange: n, label: r, 
 				children: r
 			}), /* @__PURE__ */ c("span", {
 				className: "ll-switch__state",
-				children: f ? i : a
+				children: m > .5 ? i : a
 			})]
 		}), /* @__PURE__ */ l("button", {
 			type: "button",
@@ -484,7 +494,7 @@ function re({ checked: e, defaultChecked: t = !1, onCheckedChange: n, label: r, 
 			disabled: u,
 			className: "ll-glow ll-switch__track",
 			"data-ll-track": "",
-			onClick: () => p(!f),
+			onClick: () => p((e) => !e),
 			...d,
 			children: [
 				/* @__PURE__ */ c(q, {}),
@@ -561,21 +571,23 @@ var J = {
 	})
 });
 // src/lib/controls/GlowSearch.tsx
-function ce({ value: e, defaultValue: t = "", onValueChange: n, placeholder: r = "Search", results: i, formatResults: a = (e) => `${e} RESULTS`, caret: u = "focus", className: d, style: f, onFocus: p, onBlur: m, ...h }) {
-	let [g, _] = D(e, t, n), [v, y] = s(!1), b = o(0);
-	i != null && (b.current = i);
-	let C = E(i == null ? 0 : 1, {
+function ce({ value: e, defaultValue: t = "", onValueChange: n, placeholder: r = "Search", results: a, formatResults: u = (e) => `${e} RESULTS`, caret: d = "focus", className: f, style: p, onFocus: m, onBlur: h, ...g }) {
+	let [_, v] = D(e, t, n), [y, b] = s(!1), S = o(0);
+	a != null && (S.current = a);
+	let C = E(a == null ? 0 : 1, {
 		duration: .3,
 		ease: x
-	}), w = E(i ?? b.current, {
-		duration: .35,
-		ease: S
-	}), T = E(Math.min(1, g.length / 6), { duration: .25 }), O = u === "always" || v, k = Array.from(g);
-	return /* @__PURE__ */ l("div", {
-		className: B("ll-search", d),
+	}), w = E(a ?? S.current, {
+		duration: .3,
+		ease: x
+	}), T = E(Math.min(1, _.length / 6), { duration: .25 }), O = d === "always" && !y, k = Array.from(_), A = o(null), j = o(null), M = () => {
+		j.current && A.current && (j.current.scrollLeft = A.current.scrollLeft);
+	};
+	return i(M, [_]), /* @__PURE__ */ l("div", {
+		className: B("ll-search", f),
 		style: {
 			"--ll-i": .1 + .9 * T,
-			...f
+			...p
 		},
 		children: [/* @__PURE__ */ l("label", {
 			className: "ll-glow ll-search__field",
@@ -586,32 +598,37 @@ function ce({ value: e, defaultValue: t = "", onValueChange: n, placeholder: r =
 				/* @__PURE__ */ l("span", {
 					className: "ll-search__mirror",
 					"aria-hidden": !0,
+					ref: j,
 					children: [
 						k.map((e, t) => /* @__PURE__ */ c("span", {
 							className: "ll-search__ch",
 							children: e === " " ? "\xA0" : e
 						}, t)),
-						O && /* @__PURE__ */ c("span", { className: B("ll-search__caret", u === "always" && "is-steady") }),
-						!g && /* @__PURE__ */ c("span", {
+						O && /* @__PURE__ */ c("span", { className: B("ll-search__caret", d === "always" && "is-steady") }),
+						!_ && /* @__PURE__ */ c("span", {
 							className: "ll-search__ph",
 							children: r
 						})
 					]
 				}),
 				/* @__PURE__ */ c("input", {
+					ref: A,
 					className: "ll-search__input",
 					type: "search",
-					value: g,
+					value: _,
+					onScroll: M,
+					onSelect: () => requestAnimationFrame(M),
+					onKeyUp: M,
 					placeholder: r,
-					"aria-label": h["aria-label"] ?? r,
-					onChange: (e) => _(e.target.value),
+					"aria-label": g["aria-label"] ?? r,
+					onChange: (e) => v(e.target.value),
 					onFocus: (e) => {
-						y(!0), p?.(e);
+						b(!0), m?.(e);
 					},
 					onBlur: (e) => {
-						y(!1), m?.(e);
+						b(!1), h?.(e);
 					},
-					...h
+					...g
 				})
 			]
 		}), /* @__PURE__ */ c("div", {
@@ -622,13 +639,13 @@ function ce({ value: e, defaultValue: t = "", onValueChange: n, placeholder: r =
 				opacity: C,
 				transform: `translateY(${(1 - C) * -6}px) scale(${.92 + .08 * C})`
 			},
-			children: C > .01 ? a(Math.round(w)) : ""
+			children: C > .01 ? u(Math.round(w)) : ""
 		})]
 	});
 }
 // src/lib/controls/GlowUpload.tsx
 function le({ fileName: e, progress: t, status: n, doneLabel: r = "Done", className: i, style: a, ...o }) {
-	let s = v(t), u = (n ?? (s >= 1 ? "done" : "uploading")) === "done", d = E(+!!u, { duration: .2 });
+	let s = y(t), u = (n ?? (s >= 1 ? "done" : "uploading")) === "done", d = E(+!!u, { duration: .2 });
 	return /* @__PURE__ */ l("div", {
 		className: B("ll-glow ll-upload", u && "is-done", i),
 		"data-ll-track": "",
@@ -685,26 +702,26 @@ function le({ fileName: e, progress: t, status: n, doneLabel: r = "Done", classN
 }
 // src/lib/controls/GlowSlider.tsx
 function ue({ value: e, defaultValue: t = 50, onValueChange: n, min: r = 0, max: i = 100, step: a = 1, label: u = "VOLUME", showValue: d = !0, formatValue: f = (e) => Math.round(e), disabled: p, className: m, style: h, "aria-label": g }) {
-	let [_, y] = D(e, t, n), b = o(null), x = o(!1), [S, C] = s(!1), w = v((_ - r) / (i - r || 1)), T = E(+!!S, { duration: .2 }), O = (e) => {
+	let [_, v] = D(e, t, n), b = o(null), x = o(!1), [S, C] = s(!1), w = y((_ - r) / (i - r || 1)), T = E(+!!S, { duration: .2 }), O = (e) => {
 		x.current = e, C(e);
 	}, k = (e) => {
 		let t = Math.round((e - r) / a) * a + r;
-		return v(Number(t.toFixed(6)), r, i);
+		return y(Number(t.toFixed(6)), r, i);
 	}, A = (e) => {
 		let t = b.current.getBoundingClientRect();
-		y(k(r + v((e.clientX - t.left) / t.width) * (i - r)));
+		v(k(r + y((e.clientX - t.left) / t.width) * (i - r)));
 	}, j = (e) => {
 		let t = (i - r) / 10, n = {
-			ArrowRight: _ + a,
-			ArrowUp: _ + a,
-			ArrowLeft: _ - a,
-			ArrowDown: _ - a,
-			PageUp: _ + t,
-			PageDown: _ - t,
-			Home: r,
-			End: i
-		};
-		e.key in n && (e.preventDefault(), y(k(n[e.key])));
+			ArrowRight: (e) => e + a,
+			ArrowUp: (e) => e + a,
+			ArrowLeft: (e) => e - a,
+			ArrowDown: (e) => e - a,
+			PageUp: (e) => e + t,
+			PageDown: (e) => e - t,
+			Home: () => r,
+			End: () => i
+		}[e.key];
+		n && (e.preventDefault(), v((e) => k(n(e))));
 	};
 	return /* @__PURE__ */ l("div", {
 		className: B("ll-slider", p && "is-disabled", m),
@@ -869,7 +886,7 @@ function Z({ text: e, direction: t, duration: n = .26, className: r }) {
 	}
 	let o = E(i.key, {
 		duration: n,
-		ease: x
+		ease: S
 	}), u = Math.min(1, Math.max(0, 1 - (i.key - o))), d = .62;
 	return /* @__PURE__ */ l("span", {
 		className: B("ll-roll", r),
@@ -901,7 +918,7 @@ function Z({ text: e, direction: t, duration: n = .26, className: r }) {
 }
 // src/lib/controls/GlowStepper.tsx
 function pe({ value: e, defaultValue: t = 21.5, onValueChange: n, min: r = -1e400, max: i = 1e400, step: a = .5, label: o = "LIVING ROOM", unit: s = "°C", format: u = (e) => e.toFixed(1), disabled: d, className: f, style: p }) {
-	let [m, h] = D(e, t, n), g = (e) => h(v(Number(e.toFixed(6)), r, i)), _ = E(v(Number.isFinite(r) && Number.isFinite(i) ? (m - r) / (i - r) : .6), { duration: .4 });
+	let [m, h] = D(e, t, n), g = (e) => h((t) => y(Number((t + e).toFixed(6)), r, i)), _ = E(y(Number.isFinite(r) && Number.isFinite(i) ? (m - r) / (i - r) : .6), { duration: .4 });
 	return /* @__PURE__ */ l("div", {
 		className: B("ll-stepper", d && "is-disabled", f),
 		style: {
@@ -923,8 +940,11 @@ function pe({ value: e, defaultValue: t = 21.5, onValueChange: n, min: r = -1e40
 					className: "ll-stepper__btn",
 					"aria-label": "Decrease",
 					disabled: d || m - a < r,
-					onClick: () => g(m - a),
-					children: /* @__PURE__ */ c(oe, {})
+					onClick: () => g(-a),
+					children: /* @__PURE__ */ c(oe, {
+						width: 22,
+						height: 22
+					})
 				}),
 				/* @__PURE__ */ l("output", {
 					className: "ll-stepper__value",
@@ -939,8 +959,11 @@ function pe({ value: e, defaultValue: t = 21.5, onValueChange: n, min: r = -1e40
 					className: "ll-stepper__btn",
 					"aria-label": "Increase",
 					disabled: d || m + a > i,
-					onClick: () => g(m + a),
-					children: /* @__PURE__ */ c(se, {})
+					onClick: () => g(a),
+					children: /* @__PURE__ */ c(se, {
+						width: 22,
+						height: 22
+					})
 				})
 			]
 		})]
@@ -957,7 +980,7 @@ var Q = [
 function me({ filled: e, color: t, preview: n }) {
 	let r = E(+!!e, {
 		duration: .26,
-		ease: x
+		ease: S
 	}), i = Math.sin(Math.PI * r) * (e ? .28 : .08);
 	return /* @__PURE__ */ l("span", {
 		className: "ll-rating__star",
@@ -976,8 +999,8 @@ function me({ filled: e, color: t, preview: n }) {
 function he({ value: e, defaultValue: t = 0, onValueChange: n, max: r = 5, colors: i = Q, thanksLabel: a = "THANKS FOR RATING", label: o = "Rating", disabled: u, className: d, style: f }) {
 	let [p, m] = D(e, t, n), [h, g] = s(null), _ = E(+(p >= r), { duration: .35 }), v = E(p / r, { duration: .3 }), y = h ?? p, b = (e) => {
 		if (!u) {
-			if (e.key === "ArrowRight" || e.key === "ArrowUp") m(Math.min(r, p + 1));
-			else if (e.key === "ArrowLeft" || e.key === "ArrowDown") m(Math.max(0, p - 1));
+			if (e.key === "ArrowRight" || e.key === "ArrowUp") m((e) => Math.min(r, e + 1));
+			else if (e.key === "ArrowLeft" || e.key === "ArrowDown") m((e) => Math.max(0, e - 1));
 			else return;
 			e.preventDefault();
 		}
@@ -1003,8 +1026,10 @@ function he({ value: e, defaultValue: t = 0, onValueChange: n, max: r = 5, color
 				tabIndex: (p || 1) === t + 1 ? 0 : -1,
 				disabled: u,
 				className: "ll-rating__btn",
-				onPointerEnter: () => g(t + 1),
-				onClick: () => m(p === t + 1 ? 0 : t + 1),
+				onPointerEnter: (e) => e.pointerType === "mouse" && g(t + 1),
+				onClick: () => {
+					g(null), m((e) => e === t + 1 ? 0 : t + 1);
+				},
 				children: /* @__PURE__ */ c(me, {
 					filled: t < y,
 					color: i[t % i.length],
@@ -1031,11 +1056,14 @@ function _e({ options: e = [
 ], value: t, defaultValue: n, onValueChange: r, label: i = "RANGE", disabled: a, className: o, style: s }) {
 	let u = e.map(ge), [d, f] = D(t, n ?? u[0]?.value ?? "", r), p = Math.max(0, u.findIndex((e) => e.value === d)), m = E(p, {
 		duration: .3,
-		ease: x
+		ease: S
 	}), h = (e) => {
 		if (a) return;
 		let t = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-		t && (e.preventDefault(), f(u[(p + t + u.length) % u.length].value));
+		t && (e.preventDefault(), f((e) => {
+			let n = Math.max(0, u.findIndex((t) => t.value === e));
+			return u[(n + t + u.length) % u.length].value;
+		}));
 	};
 	return /* @__PURE__ */ l("div", {
 		className: B("ll-segment", a && "is-disabled", o),
@@ -1081,34 +1109,34 @@ var $ = (e) => {
 	return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 };
 function ve({ duration: e = 1500, remaining: t, status: n, autoStart: r = !1, onStatusChange: i, onComplete: a, label: u = "FOCUS", doneLabel: d = "DONE", format: f = $, className: p, style: h }) {
-	let [g, _] = s(r ? "running" : "idle"), [y, x] = s(e), S = n ?? g, w = t ?? y, D = o(m()), O = (e) => {
+	let [g, _] = s(r ? "running" : "idle"), [v, b] = s(e), S = n ?? g, w = t ?? v, D = o(m()), O = (e) => {
 		n === void 0 && _(e), i?.(e);
 	};
 	T(() => {
 		let e = m(), n = e - D.current;
 		if (D.current = e, t !== void 0 || S !== "running") return;
-		let r = Math.max(0, y - n);
-		x(r), r <= 0 && (O("done"), a?.());
+		let r = Math.max(0, v - n);
+		b(r), r <= 0 && (O("done"), a?.());
 	}, S === "running" && t === void 0);
 	let k = S === "done", A = E(+!!k, {
 		duration: k ? .42 : .7,
-		ease: b
+		ease: x
 	}), j = E(+!!k, {
 		duration: .42,
 		ease: C
-	}), M = E(k ? 1 : v(w / (e || 1)), { duration: k ? .4 : .12 });
+	}), M = E(k ? 1 : y(w / (e || 1)), { duration: k ? .4 : .12 });
 	return /* @__PURE__ */ l("button", {
 		type: "button",
 		className: B("ll-glow ll-timer", k && "is-done", S === "running" && "is-running", p),
 		"data-ll-track": "",
 		"aria-label": k ? "Session complete. Restart timer" : S === "running" ? "Pause timer" : "Start timer",
 		style: {
-			"--ll-i": .2 + .35 * M + .2 * A,
+			"--ll-i": .04 + .12 * M + .3 * A,
 			"--ll-frac": M,
 			...h
 		},
 		onClick: () => {
-			D.current = m(), k ? (t === void 0 && x(e), O("idle")) : O(S === "running" ? "idle" : "running");
+			D.current = m(), k ? (t === void 0 && b(e), O("idle")) : O(S === "running" ? "idle" : "running");
 		},
 		children: [
 			/* @__PURE__ */ c(q, {}),

@@ -1,6 +1,6 @@
-import { useRef, useState, type CSSProperties, type InputHTMLAttributes } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type InputHTMLAttributes } from 'react';
 import { useControllable, useTween } from '../core/hooks';
-import { easeOutCubic, easeInOutCubic } from '../core/math';
+import { linear } from '../core/math';
 import { SearchIcon } from '../core/icons';
 import { cx } from '../core/cx';
 import { GlowRing } from '../core/GlowRing';
@@ -38,11 +38,19 @@ export function GlowSearch({
   const [focused, setFocused] = useState(false);
   const lastResults = useRef(0);
   if (results != null) lastResults.current = results;
-  const chip = useTween(results != null ? 1 : 0, { duration: 0.3, ease: easeInOutCubic });
-  const count = useTween(results ?? lastResults.current, { duration: 0.35, ease: easeOutCubic });
+  const chip = useTween(results != null ? 1 : 0, { duration: 0.3, ease: linear });
+  const count = useTween(results ?? lastResults.current, { duration: 0.3, ease: linear });
   const fill = useTween(Math.min(1, q.length / 6), { duration: 0.25 });
-  const showCaret = caret === 'always' || focused;
+  // While the user is typing, the real (cyan) caret of the transparent input is shown;
+  // the drawn caret is only for demos where the field is never focused.
+  const showCaret = caret === 'always' && !focused;
   const chars = Array.from(q);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mirrorRef = useRef<HTMLSpanElement>(null);
+  const syncScroll = () => {
+    if (mirrorRef.current && inputRef.current) mirrorRef.current.scrollLeft = inputRef.current.scrollLeft;
+  };
+  useLayoutEffect(syncScroll, [q]);
 
   return (
     <div
@@ -52,7 +60,7 @@ export function GlowSearch({
       <label className="ll-glow ll-search__field" data-ll-track="">
         <GlowRing />
         <SearchIcon className="ll-search__icon" />
-        <span className="ll-search__mirror" aria-hidden>
+        <span className="ll-search__mirror" aria-hidden ref={mirrorRef}>
           {chars.map((c, i) => (
             <span key={i} className="ll-search__ch">
               {c === ' ' ? ' ' : c}
@@ -62,9 +70,13 @@ export function GlowSearch({
           {!q && <span className="ll-search__ph">{placeholder}</span>}
         </span>
         <input
+          ref={inputRef}
           className="ll-search__input"
           type="search"
           value={q}
+          onScroll={syncScroll}
+          onSelect={() => requestAnimationFrame(syncScroll)}
+          onKeyUp={syncScroll}
           placeholder={placeholder}
           aria-label={inputProps['aria-label'] ?? placeholder}
           onChange={(e) => setQ(e.target.value)}

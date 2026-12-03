@@ -57,19 +57,20 @@ export function GlowSlider({
   };
   const onKey = (e: KeyboardEvent) => {
     const big = (max - min) / 10;
-    const map: Record<string, number> = {
-      ArrowRight: v + step,
-      ArrowUp: v + step,
-      ArrowLeft: v - step,
-      ArrowDown: v - step,
-      PageUp: v + big,
-      PageDown: v - big,
-      Home: min,
-      End: max,
+    const delta: Record<string, (p: number) => number> = {
+      ArrowRight: (p) => p + step,
+      ArrowUp: (p) => p + step,
+      ArrowLeft: (p) => p - step,
+      ArrowDown: (p) => p - step,
+      PageUp: (p) => p + big,
+      PageDown: (p) => p - big,
+      Home: () => min,
+      End: () => max,
     };
-    if (e.key in map) {
+    const f = delta[e.key];
+    if (f) {
       e.preventDefault();
-      setV(snap(map[e.key]));
+      setV((p) => snap(f(p)));
     }
   };
 

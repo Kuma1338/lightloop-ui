@@ -29,6 +29,11 @@ export interface LightStageProps extends HTMLAttributes<HTMLDivElement> {
     paused?: boolean;
     /** Added to the stage clock — handy for deterministic screenshots. */
     timeOffset?: number;
+    /**
+     * Drive the stage from an external clock (seconds), e.g. a video's
+     * `currentTime`. Overrides the internal clock, `paused` and `timeOffset`.
+     */
+    clock?: () => number;
     /** Degrees per second the rainbow borders rotate. Default 22. */
     spinSpeed?: number;
     /** Default distance (px) between the light and a control's outline. Default 6. */
@@ -39,7 +44,7 @@ export interface LightStageProps extends HTMLAttributes<HTMLDivElement> {
  * A positioned container that draws travelling lights over its children.
  * Wrap the controls you want on the route in `<LightAnchor id=…>`.
  */
-export declare function LightStage({ route, legDuration, comets, trail, trailColors, paused, timeOffset, spinSpeed, offset, className, style, children, ...rest }: LightStageProps): import("react").JSX.Element;
+export declare function LightStage({ route, legDuration, comets, trail, trailColors, paused, timeOffset, clock, spinSpeed, offset, className, style, children, ...rest }: LightStageProps): import("react").JSX.Element;
 export interface LightAnchorProps extends AnchorOptions {
     id: string;
     children?: ReactNode;

@@ -36,7 +36,8 @@ export function GlowSwitch({
       {label != null && (
         <div className="ll-switch__head">
           <span className="ll-switch__label">{label}</span>
-          <span className="ll-switch__state">{on ? onLabel : offLabel}</span>
+          {/* the caption flips when the knob passes the middle, like the reference */}
+          <span className="ll-switch__state">{pos > 0.5 ? onLabel : offLabel}</span>
         </div>
       )}
       <button
@@ -47,7 +48,7 @@ export function GlowSwitch({
         disabled={disabled}
         className="ll-glow ll-switch__track"
         data-ll-track=""
-        onClick={() => setOn(!on)}
+        onClick={() => setOn((p) => !p)}
         {...rest}
       >
         <GlowRing />

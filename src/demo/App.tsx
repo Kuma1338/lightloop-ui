@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Showcase, STAGE_H, STAGE_W } from './Showcase';
 import { Gallery } from './Gallery';
+import { Inspect } from './inspect/Inspect';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
+const INSPECT = params.has('inspect');
 const T0 = Number(params.get('t') ?? 0) || 0;
 
 /** Scales the fixed 1080×1350 artboard to fit its container. */
@@ -37,6 +39,7 @@ export function App() {
       </div>
     );
   }
+  if (INSPECT) return <Inspect />;
   return <Site />;
 }
 
@@ -70,9 +73,14 @@ function Site() {
               交互模式
             </button>
           </div>
-          <button className="btn" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-            {paused ? '继续' : '暂停'}
-          </button>
+          {mode === 'film' && (
+            <button className="btn" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+              {paused ? '继续' : '暂停'}
+            </button>
+          )}
+          <a className="btn" href="?inspect">
+            逐个检查
+          </a>
           <a className="btn" href="https://github.com/Kuma1338/lightloop-ui" target="_blank" rel="noreferrer">
             GitHub
           </a>
@@ -85,7 +93,7 @@ function Site() {
             <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0', width: STAGE_W, height: STAGE_H }}>
               <Showcase
                 mode={mode}
-                paused={paused}
+                paused={mode === 'film' && paused}
                 onInteract={() => {
                   setMode('play');
                   setHint(true);

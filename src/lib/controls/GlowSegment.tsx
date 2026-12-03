@@ -38,7 +38,10 @@ export function GlowSegment({
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    setV(opts[(idx + d + opts.length) % opts.length].value);
+    setV((p) => {
+      const i = Math.max(0, opts.findIndex((o) => o.value === p));
+      return opts[(i + d + opts.length) % opts.length].value;
+    });
   };
   return (
     <div className={cx('ll-segment', disabled && 'is-disabled', className)} style={{ '--ll-n': opts.length, '--ll-pos': pos, ...style } as CSSProperties}>

@@ -24,7 +24,7 @@ export const STAGE_H = 1350;
 
 function Cell({ n, name, children }: { n: string; name: string; children: ReactNode }) {
   return (
-    <section className="sc-cell">
+    <section className="sc-cell" data-cell={n}>
       <div className="sc-cell__body">{children}</div>
       <div className="sc-cell__label">
         <span>{n}</span>
@@ -65,10 +65,12 @@ export interface ShowcaseProps {
   mode: 'film' | 'play';
   paused?: boolean;
   timeOffset?: number;
+  /** External clock (seconds) — the inspector syncs the board to the reference video with it. */
+  clock?: () => number;
   onInteract?: () => void;
 }
 
-export function Showcase({ mode, paused, timeOffset = 0, onInteract }: ShowcaseProps) {
+export function Showcase({ mode, paused, timeOffset = 0, clock, onInteract }: ShowcaseProps) {
   return (
     <LightStage
       route={ROUTE}
@@ -76,6 +78,7 @@ export function Showcase({ mode, paused, timeOffset = 0, onInteract }: ShowcaseP
       comets={2}
       paused={paused}
       timeOffset={timeOffset}
+      clock={clock}
       className="sc"
       style={{ width: STAGE_W, height: STAGE_H }}
       onPointerDownCapture={mode === 'film' ? onInteract : undefined}

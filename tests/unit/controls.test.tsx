@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import {
@@ -26,8 +26,9 @@ describe('GlowSwitch', () => {
     expect(screen.getByText('OFF')).toBeInTheDocument();
     await userEvent.click(sw);
     expect(sw).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByText('ON')).toBeInTheDocument();
     expect(onChange).toHaveBeenCalledWith(true);
+    // the caption flips once the knob has slid past the middle
+    await waitFor(() => expect(screen.getByText('ON')).toBeInTheDocument());
   });
 
   it('stays put when controlled', async () => {

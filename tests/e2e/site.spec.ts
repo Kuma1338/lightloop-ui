@@ -91,3 +91,23 @@ test('film mode reproduces the timeline deterministically', async ({ page }) => 
   await expect(sc.getByRole('slider')).toHaveAttribute('aria-valuenow', /^(8|9)\d/);
   await expect(sc.getByRole('button', { name: /Prism/ })).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('inspector: every component passes its self-test and layout checks', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one run is enough');
+  test.setTimeout(90_000);
+  await page.goto('/?inspect');
+  await expect(page.getByRole('tab')).toHaveCount(9);
+  const tabs = page.getByRole('tab');
+  for (let i = 0; i < 9; i++) {
+    await tabs.nth(i).click();
+    const card = page.locator('.ins-card').filter({ hasText: '单独操作' });
+    await card.getByRole('button', { name: '运行自动测试' }).click();
+    await expect(card.getByRole('button', { name: '运行自动测试' })).toBeEnabled({ timeout: 20_000 });
+    const failed = await card.locator('.ins-results li.is-fail').allInnerTexts();
+    expect(failed, `${await tabs.nth(i).innerText()} self-test`).toEqual([]);
+  }
+  const layout = page.locator('.ins-card').filter({ hasText: '整板布局检查' });
+  await layout.getByRole('button', { name: '重新检查' }).click();
+  await expect(layout.locator('.ins-results li').first()).toBeVisible();
+  expect(await layout.locator('.ins-results li.is-fail').allInnerTexts()).toEqual([]);
+});

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { StageClockContext } from './stageClock';
 import { now, prefersReducedMotion, subscribe, type FrameCallback } from './clock';
 import { clamp, easeInOutCubic, type Ease } from './math';
 
@@ -30,20 +31,26 @@ export function useTween(target: number, { duration = 0.35, ease = easeInOutCubi
   const state = useRef({ from: target, to: target, start: 0, current: target });
   const easeRef = useRef(ease);
   easeRef.current = ease;
+  const stageClock = useContext(StageClockContext);
+  const clockRef = useRef(stageClock ?? now);
+  clockRef.current = stageClock ?? now;
 
   useEffect(() => {
     const s = state.current;
     if (s.to === target) return;
     s.from = s.current;
     s.to = target;
-    s.start = now();
+    s.start = clockRef.current();
     if (duration <= 0 || prefersReducedMotion()) {
       s.current = target;
       setValue(target);
       return;
     }
     let stop: (() => void) | null = null;
-    stop = subscribe((t) => {
+    stop = subscribe(() => {
+      const t = clockRef.current();
+      // the stage clock can jump backwards (scrubbing, looping); restart from here
+      if (t < s.start) s.start = t;
       const u = clamp((t - s.start) / duration);
       s.current = s.from + (s.to - s.from) * easeRef.current(u);
       setValue(s.current);
@@ -60,17 +67,29 @@ export function useTween(target: number, { duration = 0.35, ease = easeInOutCubi
   return value;
 }
 
-/** Controlled / uncontrolled state helper. */
+export type SetValue<T> = (next: T | ((prev: T) => T)) => void;
+
+/**
+ * Controlled / uncontrolled state helper.
+ * The setter accepts an updater and always sees the latest value, so
+ * several changes inside one event loop tick (fast double clicks, key
+ * repeats) never read a stale value.
+ */
 export function useControllable<T>(
   controlled: T | undefined,
   defaultValue: T,
   onChange?: (v: T) => void,
-): [T, (v: T) => void] {
+): [T, SetValue<T>] {
   const [inner, setInner] = useState(defaultValue);
   const isControlled = controlled !== undefined;
   const value = isControlled ? (controlled as T) : inner;
-  const set = useCallback(
-    (v: T) => {
+  const latest = useRef(value);
+  latest.current = value;
+  const set = useCallback<SetValue<T>>(
+    (next) => {
+      const v = typeof next === 'function' ? (next as (prev: T) => T)(latest.current) : next;
+      if (Object.is(v, latest.current)) return;
+      latest.current = v;
       if (!isControlled) setInner(v);
       onChange?.(v);
     },

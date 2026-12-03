@@ -36,7 +36,7 @@ export function GlowStepper({
   style,
 }: GlowStepperProps) {
   const [v, setV] = useControllable(value, defaultValue, onValueChange);
-  const set = (n: number) => setV(clamp(Number(n.toFixed(6)), min, max));
+  const nudge = (d: number) => setV((p) => clamp(Number((p + d).toFixed(6)), min, max));
   const span = Number.isFinite(min) && Number.isFinite(max) ? (v - min) / (max - min) : 0.6;
   const glow = useTween(clamp(span), { duration: 0.4 });
   return (
@@ -49,9 +49,9 @@ export function GlowStepper({
           className="ll-stepper__btn"
           aria-label="Decrease"
           disabled={disabled || v - step < min}
-          onClick={() => set(v - step)}
+          onClick={() => nudge(-step)}
         >
-          <MinusIcon />
+          <MinusIcon width={22} height={22} />
         </button>
         <output className="ll-stepper__value" aria-live="polite">
           <RollingText text={format(v)} />
@@ -62,9 +62,9 @@ export function GlowStepper({
           className="ll-stepper__btn"
           aria-label="Increase"
           disabled={disabled || v + step > max}
-          onClick={() => set(v + step)}
+          onClick={() => nudge(step)}
         >
-          <PlusIcon />
+          <PlusIcon width={22} height={22} />
         </button>
       </div>
     </div>

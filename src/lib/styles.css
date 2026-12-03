@@ -163,8 +163,8 @@
 
 .ll-switch {
   --ll-switch-w: 146px;
-  --ll-switch-h: 64px;
-  --ll-switch-pad: 6px;
+  --ll-switch-h: 66px;
+  --ll-switch-pad: 7px;
   --ll-phase: 200deg;
   display: inline-flex;
   flex-direction: column;
@@ -205,9 +205,8 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(110% 150% at 18% 50%, rgb(96 30 44 / 0.42), transparent 72%),
-    linear-gradient(90deg, #1f1015, #170e13 70%, #131016);
+  /* muted mauve, measured from the reference (left #3e1f2a → right #332736) */
+  background: linear-gradient(90deg, #3e1f2a, #38233a 55%, #332736);
   opacity: var(--ll-pos);
 }
 .ll-switch__knob {
@@ -254,10 +253,13 @@
   z-index: 1;
   display: flex;
   align-items: center;
+  flex: 1;
+  height: 100%;
   margin-left: 12px;
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.01em;
+  font-kerning: none;
   white-space: pre;
   pointer-events: none;
   min-width: 0;
@@ -265,6 +267,7 @@
 }
 .ll-search__ch {
   display: inline-block;
+  flex: none;
   animation: ll-char-in 0.16s ease-out;
 }
 @keyframes ll-char-in {
@@ -274,9 +277,15 @@
   }
 }
 .ll-search__ph {
+  flex: none;
   color: var(--ll-faint);
 }
+.ll-search__input::selection {
+  color: transparent;
+  background: rgb(95 211 255 / 0.28);
+}
 .ll-search__caret {
+  flex: none;
   width: 2px;
   height: 21px;
   margin: 0 1px;
@@ -303,8 +312,10 @@
   padding: 0 20px 0 49px;
   background: transparent;
   color: transparent;
-  caret-color: transparent;
+  caret-color: #5fd3ff;
   font: 500 17px var(--ll-font-sans);
+  letter-spacing: -0.01em;
+  font-kerning: none;
   outline: none;
   border-radius: inherit;
   -webkit-appearance: none;
@@ -544,7 +555,7 @@
   height: 92px;
   margin-left: -46px;
   border-radius: 50%;
-  background: conic-gradient(from 200deg, #ff9b6b, #ff5fa2, #c46bff, #6c8bff, #55d3ff, #79e7d5, #ffd36b, #ff9b6b);
+  background: conic-gradient(#ffc98b, #ff8f86 12%, #e863b6 25%, #a070f0 38%, #6579fe 50%, #6aa8ff 62%, #92e3fe 75%, #cfe3c4 88%, #ffc98b);
   box-shadow:
     0 0 26px rgb(190 140 255 / 0.35),
     0 0 6px rgb(255 255 255 / 0.25);
@@ -553,15 +564,15 @@
   z-index: 2;
 }
 .ll-pass__orb-core {
-  width: 60px;
-  height: 60px;
+  /* a softer copy of the wheel: pale lavender centre, darker towards the rim */
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background:
-    radial-gradient(circle, rgb(70 70 80 / 0.55) 0%, rgb(90 90 100 / 0.2) 45%, transparent 70%),
-    conic-gradient(from 200deg, #b98d82, #b97ea3, #9787bd, #7d93c0, #7eaab8, #9fae8f, #bfa07f, #b98d82);
-  box-shadow:
-    inset 0 2px 8px rgb(0 0 0 / 0.45),
-    0 0 0 1px rgb(255 255 255 / 0.08);
+    radial-gradient(circle, rgb(196 192 224 / 0.95) 0%, rgb(196 192 224 / 0.35) 22%, transparent 48%),
+    radial-gradient(circle, transparent 40%, rgb(0 0 0 / 0.32) 100%),
+    conic-gradient(#f2c690, #e8907f 12%, #cf5f9c 25%, #8f62d0 38%, #5a6ad8 50%, #5e94dc 62%, #8ccfe4 75%, #bdd0b4 88%, #f2c690);
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.35);
 }
 .ll-pass__badge {
   position: absolute;
@@ -688,6 +699,8 @@
 .ll-roll {
   position: relative;
   display: inline-block;
+  /* odometer window: rolling digits are cut at the line box, not just faded */
+  clip-path: inset(-3px -24px);
 }
 .ll-roll__sizer {
   visibility: hidden;
@@ -843,13 +856,17 @@
   inset: -24px;
   border-radius: 50%;
   pointer-events: none;
+  /* remaining time = the arc that ends at 12 o'clock; both ends are feathered */
+  --ll-cut: calc((1 - var(--ll-frac, 1)) * 360deg);
   -webkit-mask: conic-gradient(
-    transparent 0 calc((1 - var(--ll-frac, 1)) * 360deg),
-    #000 calc((1 - var(--ll-frac, 1)) * 360deg)
+    transparent 0 calc(var(--ll-cut) - 4deg),
+    #000 calc(var(--ll-cut) + 14deg) calc(360deg - 10deg * (1 - var(--ll-frac, 1))),
+    rgb(0 0 0 / calc(var(--ll-frac, 1))) 360deg
   );
   mask: conic-gradient(
-    transparent 0 calc((1 - var(--ll-frac, 1)) * 360deg),
-    #000 calc((1 - var(--ll-frac, 1)) * 360deg)
+    transparent 0 calc(var(--ll-cut) - 4deg),
+    #000 calc(var(--ll-cut) + 14deg) calc(360deg - 10deg * (1 - var(--ll-frac, 1))),
+    rgb(0 0 0 / calc(var(--ll-frac, 1))) 360deg
   );
   z-index: 0;
 }
@@ -860,7 +877,7 @@
 .ll-timer__digits {
   position: relative;
   z-index: 1;
-  margin-top: -14px;
+  margin-top: -20px;
   font-size: 45px;
   font-weight: 300;
   letter-spacing: -0.03em;

@@ -24,6 +24,7 @@ import {
   type StopSpec,
 } from './core/route';
 import { cx } from './core/cx';
+import { StageClockContext } from './core/stageClock';
 
 export interface AnchorOptions {
   /** Where the light joins this control's outline. */
@@ -77,6 +78,11 @@ export interface LightStageProps extends HTMLAttributes<HTMLDivElement> {
   paused?: boolean;
   /** Added to the stage clock — handy for deterministic screenshots. */
   timeOffset?: number;
+  /**
+   * Drive the stage from an external clock (seconds), e.g. a video's
+   * `currentTime`. Overrides the internal clock, `paused` and `timeOffset`.
+   */
+  clock?: () => number;
   /** Degrees per second the rainbow borders rotate. Default 22. */
   spinSpeed?: number;
   /** Default distance (px) between the light and a control's outline. Default 6. */
@@ -117,6 +123,7 @@ export function LightStage({
   trailColors = DEFAULT_TRAIL,
   paused = false,
   timeOffset = 0,
+  clock,
   spinSpeed = 22,
   offset = 6,
   className,
@@ -130,8 +137,8 @@ export function LightStage({
   const startRef = useRef<number | null>(null);
   const pausedAt = useRef<number | null>(null);
   const routeCache = useRef<{ key: string; route: Route } | null>(null);
-  const opts = useRef({ timeOffset, paused });
-  opts.current = { timeOffset, paused };
+  const opts = useRef({ timeOffset, paused, clock });
+  opts.current = { timeOffset, paused, clock };
 
   const api = useMemo<StageApi>(
     () => ({
@@ -144,6 +151,7 @@ export function LightStage({
         };
       },
       time() {
+        if (opts.current.clock) return opts.current.clock();
         if (startRef.current === null) startRef.current = now();
         if (opts.current.paused) {
           if (pausedAt.current === null) pausedAt.current = now() - startRef.current;
@@ -301,10 +309,12 @@ export function LightStage({
 
   return (
     <StageContext.Provider value={api}>
+      <StageClockContext.Provider value={api.time}>
       <div ref={stageRef} className={cx('ll-stage', className)} style={style} {...rest}>
         {children}
         <canvas ref={canvasRef} className="ll-stage__canvas" aria-hidden="true" />
       </div>
+      </StageClockContext.Provider>
     </StageContext.Provider>
   );
 }

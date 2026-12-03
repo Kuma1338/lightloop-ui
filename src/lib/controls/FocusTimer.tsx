@@ -81,7 +81,7 @@ export function FocusTimer({
       className={cx('ll-glow ll-timer', done && 'is-done', status === 'running' && 'is-running', className)}
       data-ll-track=""
       aria-label={done ? 'Session complete. Restart timer' : status === 'running' ? 'Pause timer' : 'Start timer'}
-      style={{ '--ll-i': 0.2 + 0.35 * shownFrac + 0.2 * d, '--ll-frac': shownFrac, ...style } as CSSProperties}
+      style={{ '--ll-i': 0.04 + 0.12 * shownFrac + 0.3 * d, '--ll-frac': shownFrac, ...style } as CSSProperties}
       onClick={() => {
         last.current = now();
         if (done) {

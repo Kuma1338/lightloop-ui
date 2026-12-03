@@ -84,8 +84,9 @@ import { LightStage, LightAnchor, GlowSwitch, GlowRating, GlowSegment } from 'li
 | `offset` | `6` | 光与轮廓之间的距离（px） |
 | `spinSpeed` | `22` | 彩虹描边旋转速度（°/s） |
 | `paused` / `timeOffset` | — | 暂停 / 时间偏移（做截图、做演示用） |
+| `clock` | — | 外部时钟（秒），例如视频的 `currentTime`；设置后舞台完全跟随它 |
 
-`useStageClock()` / `useStageFrame(cb)` 可以拿到舞台时钟，让自己的动画和光同步。
+舞台里所有控件的过渡动画都跟随舞台时钟：暂停、拖动、逐帧时，过渡会像视频一样停在中间状态。`useStageClock()` / `useStageFrame(cb)` 可以拿到这个时钟，让自己的动画和光同步。
 
 ## 组件
 
@@ -137,6 +138,18 @@ npm run e2e          # 端到端测试（Playwright，桌面 + 手机视口）
 npm run build        # 构建组件库 dist/ 和演示站 site/
 ```
 
+### 逐个检查页
+
+演示站顶部的“逐个检查”（`?inspect`）可以逐个组件和原片对照：
+
+- 原片与复刻共用一条时间轴：播放、暂停、逐帧、0.1×～1× 慢放，定格时会先回退 0.8 秒再播到目标时刻，保证过渡状态精确；
+- 四种对比方式：并排、叠加（可调不透明度）、差异（颜色相减，对齐的地方会变黑）、卷帘；
+- 实时读数：开关位置、滑块数值、进度、亮星数、选中项、计时器状态等，原片数值来自逐帧测量；
+- 单独操作区：每个组件一个可以直接上手的实例，外加一键自动测试（点击、键盘、输入、拖动，并检查对齐）；
+- 整板布局检查：每个控件外框与原片的像素偏差、是否越界或压住标题、文字是否被截断、光点是否在绘制、帧率。
+
+本地开发时把原视频放到 `reference/halo.mp4` 会自动加载；线上演示站不带原片，可以在页面里选择本地视频文件。
+
 ### 逐帧对比工具
 
 复刻时用了两个脚本，把演示动画和参考视频逐帧对齐：
@@ -173,6 +186,7 @@ import 'lightloop-ui/style.css';
 - A single shared `requestAnimationFrame` loop drives everything; animations are deterministic against the clock, so a faked clock can reproduce any frame.
 - Theme with CSS custom properties (`--ll-c1 … --ll-c6`, `--ll-font-sans`, `--ll-font-mono`, per-control size variables).
 - The showcase (`npm run dev`) replays a 6-second film whose timings were measured frame-by-frame from the reference clip; `tools/capture.mjs` + `tools/compare.mjs` render frames and diff them against reference frames.
+- `?inspect` opens a per-component inspector: the reference clip and the replica on one shared timeline (play / pause / frame step / slow motion), side-by-side, overlay, difference and wipe views, live readouts, layout checks, and a one-click interaction self-test for every control. Transitions inside a stage follow the stage clock, so scrubbing freezes them mid-way like a video.
 
 Inspired by the "UI Moments" short *Halo* by [@guanmo_ai](https://x.com/guanmo_ai/status/2128362845935157712). This is an independent implementation: written from scratch, with no original code or assets, and its own names and copy.
 

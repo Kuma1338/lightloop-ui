@@ -54,8 +54,8 @@ export function GlowRating({
   const shown = hover ?? v;
   const onKey = (e: KeyboardEvent) => {
     if (disabled) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setV(Math.min(max, v + 1));
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setV(Math.max(0, v - 1));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setV((p) => Math.min(max, p + 1));
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setV((p) => Math.max(0, p - 1));
     else return;
     e.preventDefault();
   };
@@ -80,8 +80,12 @@ export function GlowRating({
             tabIndex={(v || 1) === i + 1 ? 0 : -1}
             disabled={disabled}
             className="ll-rating__btn"
-            onPointerEnter={() => setHover(i + 1)}
-            onClick={() => setV(v === i + 1 ? 0 : i + 1)}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(i + 1)}
+            onClick={() => {
+              // the preview must not hide what the click just did
+              setHover(null);
+              setV((p) => (p === i + 1 ? 0 : i + 1));
+            }}
           >
             <Star filled={i < shown} color={colors[i % colors.length]} preview={hover !== null && i < hover} />
           </button>
