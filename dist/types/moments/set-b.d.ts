@@ -1,0 +1,15 @@
+import type { MomentDef } from './kit';
+export declare const copy: MomentDef;
+export declare const slider: MomentDef;
+export declare const darkMode: MomentDef;
+export declare const wireCube: MomentDef;
+export declare const addToCart: MomentDef;
+export declare const follow: MomentDef;
+export declare const pendulum: MomentDef;
+export declare const download: MomentDef;
+export declare const twistLines: MomentDef;
+export declare const STAR: string;
+export declare const favorite: MomentDef;
+export declare const dotRing: MomentDef;
+export declare const mute: MomentDef;
+export declare const SET_B: MomentDef[];

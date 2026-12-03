@@ -111,3 +111,61 @@ test('inspector: every component passes its self-test and layout checks', async 
   await expect(layout.locator('.ins-results li').first()).toBeVisible();
   expect(await layout.locator('.ins-results li.is-fail').allInnerTexts()).toEqual([]);
 });
+
+test('moments page: board animates, tiles take over on tap, no overflow', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?set=moments');
+  await expect(page.locator('.mb .lm-card')).toHaveCount(36);
+  await expect(page.locator('#moments .mg-item')).toHaveCount(36);
+  const sw = page.locator('.mb [data-moment="switch"]');
+  const a = await sw.getAttribute('data-state');
+  await page.waitForTimeout(800);
+  // autoplay keeps toggling
+  const states = new Set([a]);
+  for (let i = 0; i < 6; i++) {
+    states.add(await sw.getAttribute('data-state'));
+    await page.waitForTimeout(150);
+  }
+  expect(states.size).toBe(2);
+  // tapping hands the tile to the user
+  await sw.click();
+  const mine = await sw.getAttribute('data-state');
+  await page.waitForTimeout(900);
+  expect(await sw.getAttribute('data-state')).toBe(mine);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test('moments film mode is deterministic against the clock', async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto('/?capture=1&set=moments&t=0');
+  await page.clock.runFor(16);
+  const now = await page.evaluate(() => (window as any).__lightloop.time());
+  await page.clock.runFor(Math.round((0.6 - now) * 1000));
+  // reference: at 0.6 s the switch is off, the like is un-liked, the bookmark is empty
+  await expect(page.locator('.mb [data-moment="switch"]')).toHaveAttribute('data-state', 'off');
+  await expect(page.locator('.mb [data-moment="like"]')).toHaveAttribute('data-state', 'off');
+  await expect(page.locator('.mb [data-moment="bookmark"]')).toHaveAttribute('data-state', 'off');
+  await expect(page.locator('.mb [data-moment="dark-mode"]')).toHaveAttribute('data-state', 'on');
+});
+
+test('moments inspector: all 36 self-tests and layout checks pass', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one run is enough');
+  test.setTimeout(240_000);
+  await page.goto('/?inspect&set=moments');
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveCount(36);
+  for (let i = 0; i < 36; i++) {
+    await tabs.nth(i).click();
+    const card = page.locator('.ins-card').filter({ hasText: '单独操作' });
+    await card.getByRole('button', { name: '运行自动测试' }).click();
+    await expect(card.getByRole('button', { name: '运行自动测试' })).toBeEnabled({ timeout: 20_000 });
+    expect(await card.locator('.ins-results li.is-fail').allInnerTexts(), await tabs.nth(i).innerText()).toEqual([]);
+  }
+  const layout = page.locator('.ins-card').filter({ hasText: '整板布局检查' });
+  await layout.getByRole('button', { name: '重新检查' }).click();
+  await expect(layout.locator('.ins-results li').first()).toBeVisible();
+  expect(await layout.locator('.ins-results li.is-fail').allInnerTexts()).toEqual([]);
+});

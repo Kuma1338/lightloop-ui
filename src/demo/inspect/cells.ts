@@ -47,8 +47,10 @@ export interface CellSpec {
   /** Selector (inside the cell) of the glowing shape the light runs around. */
   track: string;
   /** Outline measured on the reference frames, in board px. */
-  refRect: Rect;
-  rectTol: number;
+  refRect?: Rect;
+  rectTol?: number;
+  /** Cell box on the board (defaults to the 3 × 3 grid position). */
+  box?: Rect;
   /** What the reference clip shows for this control. */
   behaviour: string[];
   metrics: Metric[];
@@ -56,7 +58,8 @@ export interface CellSpec {
 
 export const CELL_W = 338;
 export const CELL_H = 372;
-export const cellOrigin = (c: CellSpec) => ({ x: 32.5 + c.col * CELL_W, y: 162.5 + c.row * CELL_H });
+export const cellOrigin = (c: CellSpec) => (c.box ? { x: c.box.x, y: c.box.y } : { x: 32.5 + c.col * CELL_W, y: 162.5 + c.row * CELL_H });
+export const cellBox = (c: CellSpec): Rect => c.box ?? { ...cellOrigin(c), w: CELL_W, h: CELL_H };
 
 const q = (board: Board, n: string, sel: string) => board.querySelector(`[data-cell="${n}"] ${sel}`) as HTMLElement | null;
 

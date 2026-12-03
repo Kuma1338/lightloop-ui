@@ -1,49 +1,44 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Showcase, STAGE_H, STAGE_W } from './Showcase';
 import { Gallery } from './Gallery';
 import { Inspect } from './inspect/Inspect';
+import { MomentsBoard } from './MomentsBoard';
+import { MomentsSite } from './MomentsSite';
+import { useFitScale } from './useFitScale';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
 const INSPECT = params.has('inspect');
+const SET = params.get('set') === 'moments' ? 'moments' : 'halo';
 const T0 = Number(params.get('t') ?? 0) || 0;
-
-/** Scales the fixed 1080×1350 artboard to fit its container. */
-function useFitScale(ref: React.RefObject<HTMLDivElement | null>) {
-  const [scale, setScale] = useState(1);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const fit = () => {
-      const w = el.clientWidth;
-      const h = window.innerHeight - 96;
-      setScale(Math.min(1, w / STAGE_W, Math.max(0.42, h / STAGE_H)));
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    window.addEventListener('resize', fit);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', fit);
-    };
-  }, [ref]);
-  return scale;
-}
 
 export function App() {
   if (CAPTURE) {
-    return (
-      <div className="capture">
-        <Showcase mode="film" timeOffset={T0} />
-      </div>
-    );
+    return <div className="capture">{SET === 'moments' ? <MomentsBoard timeOffset={T0} /> : <Showcase mode="film" timeOffset={T0} />}</div>;
   }
-  if (INSPECT) return <Inspect />;
+  if (INSPECT) return <Inspect setId={SET} />;
   return <Site />;
 }
 
+function SetSwitch() {
+  return (
+    <div className="seg set-switch" role="radiogroup" aria-label="合集">
+      <a role="radio" aria-checked={SET === 'halo'} href="./" className="seg-link">
+        第一集 · 光之巡游
+      </a>
+      <a role="radio" aria-checked={SET === 'moments'} href="?set=moments" className="seg-link">
+        第二集 · 36 微交互
+      </a>
+    </div>
+  );
+}
+
 function Site() {
+  if (SET === 'moments') return <MomentsSite setSwitch={<SetSwitch />} />;
+  return <HaloSite />;
+}
+
+function HaloSite() {
   const [mode, setMode] = useState<'film' | 'play'>('film');
   const [paused, setPaused] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -64,6 +59,7 @@ function Site() {
           <b>Lightloop UI</b>
           <span className="bar__tag">九个发光控件 · 一束循环的光</span>
         </div>
+        <SetSwitch />
         <div className="bar__actions">
           <div className="seg" role="radiogroup" aria-label="模式">
             <button role="radio" aria-checked={mode === 'film'} onClick={() => setMode('film')}>

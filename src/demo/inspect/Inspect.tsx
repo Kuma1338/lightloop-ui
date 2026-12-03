@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Showcase, STAGE_H, STAGE_W } from '../Showcase';
-import { CELLS, CELL_H, CELL_W, cellOrigin, type CellSpec } from './cells';
-import { measureFps, runLayoutChecks, type CheckResult } from './checks';
-import { SANDBOXES, type StepResult } from './sandboxes';
+import { STAGE_H, STAGE_W } from '../Showcase';
+import { cellBox, type CellSpec } from './cells';
+import { measureFps, type CheckResult } from './checks';
+import type { StepResult } from './sandboxes';
+import { INSPECT_SETS, type InspectSet } from './sets';
 
 type Mode = 'side' | 'overlay' | 'diff' | 'wipe';
 const MODES: [Mode, string][] = [
@@ -11,11 +12,9 @@ const MODES: [Mode, string][] = [
   ['diff', '差异'],
   ['wipe', '卷帘'],
 ];
-const LOOP = 6;
-const DEFAULT_REF = './reference/halo.mp4';
 
 /** One clock for the reference video and the replica board. */
-function useTransport(video: HTMLVideoElement | null, hasVideo: boolean) {
+function useTransport(video: HTMLVideoElement | null, hasVideo: boolean, LOOP: number) {
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(1);
   const internal = useRef<{ base: number; at: number; until: number | null }>({ base: 0, at: performance.now(), until: null });
@@ -35,7 +34,9 @@ function useTransport(video: HTMLVideoElement | null, hasVideo: boolean) {
     return state.current.playing ? s.base + ((performance.now() - s.at) / 1000) * state.current.speed : s.base;
   }, [hasVideo, video]);
 
-  const wrap = (t: number) => ((t % (LOOP * 2)) + LOOP * 2) % (LOOP * 2);
+  // both reference clips are 12 s long
+  const wrap = (t: number) => ((t % 12) + 12) % 12;
+  void LOOP;
 
   /** Jump straight to `t` (fast, used while dragging and for single forward frames). */
   const seek = useCallback(
@@ -115,12 +116,14 @@ function useNow(time: () => number) {
   return t;
 }
 
-export function Inspect() {
-  const [refUrl, setRefUrl] = useState<string | null>(DEFAULT_REF);
+export function Inspect({ setId = 'halo' }: { setId?: string }) {
+  const S: InspectSet = INSPECT_SETS[setId] ?? INSPECT_SETS.halo;
+  const CELLS = S.cells;
+  const [refUrl, setRefUrl] = useState<string | null>(S.refUrl);
   const [hasVideo, setHasVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
-  const tr = useTransport(video, hasVideo);
+  const tr = useTransport(video, hasVideo, S.loop);
   const t = useNow(tr.time);
   useEffect(() => {
     // handy for scripted checks: window.__inspect.seek(1.25)
@@ -146,11 +149,13 @@ export function Inspect() {
   }, []);
 
   // pane size: two panes side by side, or one stacked pane
-  const paneW = mode === 'side' ? Math.min(CELL_W * zoom, (width - 12) / 2) : Math.min(CELL_W * zoom, width);
-  const scale = paneW / CELL_W;
-  const paneH = CELL_H * scale;
+  const box = cellBox(cell);
+  const z = zoom * S.zoomBase;
+  const paneW = mode === 'side' ? Math.min(box.w * z, (width - 12) / 2) : Math.min(box.w * z, width);
+  const scale = paneW / box.w;
+  const paneH = box.h * scale;
 
-  const board = () => boardHost.current?.querySelector('.sc') as HTMLElement | null;
+  const board = () => boardHost.current?.querySelector(S.boardSelector) as HTMLElement | null;
 
   return (
     <div className="ins">
@@ -159,6 +164,13 @@ export function Inspect() {
           <a className="btn" href="./">← 返回</a>
           <b>逐个检查</b>
           <span className="bar__tag">原片与复刻逐帧对照</span>
+        </div>
+        <div className="seg" role="radiogroup" aria-label="合集">
+          {Object.values(INSPECT_SETS).map((x) => (
+            <a key={x.id} role="radio" aria-checked={x.id === S.id} href={`?inspect&set=${x.id}`} className="seg-link">
+              {x.title}
+            </a>
+          ))}
         </div>
       </nav>
 
@@ -204,7 +216,7 @@ export function Inspect() {
           ))}
         </div>
 
-        <Transport tr={tr} t={t} />
+        <Transport tr={tr} t={t} LOOP={S.loop} />
 
         <div className="ins-row">
           <div className="seg" role="radiogroup" aria-label="对比方式">
@@ -250,20 +262,20 @@ export function Inspect() {
                   width: STAGE_W,
                   height: STAGE_H,
                   transformOrigin: '0 0',
-                  transform: `scale(${scale}) translate(${-cellOrigin(cell).x}px, ${-cellOrigin(cell).y}px)`,
+                  transform: `scale(${scale}) translate(${-box.x}px, ${-box.y}px)`,
                 }}
               >
-                <Showcase mode="film" clock={tr.time} />
+                {S.board(tr.time)}
               </div>
             </div>
             {mode === 'wipe' && <i className="ins-wipe" style={{ left: `${mix}%` }} />}
           </Pane>
         </div>
 
-        <Readout cell={cell} t={t} board={board} />
+        {cell.metrics.length > 0 && <Readout cell={cell} t={t} board={board} />}
         <Behaviour cell={cell} />
-        <SandboxPanel key={cell.key} cell={cell} />
-        <LayoutPanel board={board} />
+        <SandboxPanel key={cell.key} cell={cell} S={S} />
+        <LayoutPanel board={board} S={S} />
       </main>
     </div>
   );
@@ -293,8 +305,8 @@ function RefCanvas({ video, enabled, cell, w, h }: { video: HTMLVideoElement | n
           c.width = Math.round(w * dpr);
           c.height = Math.round(h * dpr);
         }
-        const o = cellOrigin(cell);
-        c.getContext('2d')!.drawImage(video, o.x, o.y, CELL_W, CELL_H, 0, 0, c.width, c.height);
+        const o = cellBox(cell);
+        c.getContext('2d')!.drawImage(video, o.x, o.y, o.w, o.h, 0, 0, c.width, c.height);
       }
       id = requestAnimationFrame(draw);
     };
@@ -304,7 +316,7 @@ function RefCanvas({ video, enabled, cell, w, h }: { video: HTMLVideoElement | n
   return <canvas ref={ref} className="ins-ref" style={{ width: w, height: h }} />;
 }
 
-function Transport({ tr, t }: { tr: ReturnType<typeof useTransport>; t: number }) {
+function Transport({ tr, t, LOOP }: { tr: ReturnType<typeof useTransport>; t: number; LOOP: number }) {
   const p = ((t % LOOP) + LOOP) % LOOP;
   const settle = useRef(0);
   const step = (d: number) => {
@@ -405,8 +417,8 @@ function Behaviour({ cell }: { cell: CellSpec }) {
   );
 }
 
-function SandboxPanel({ cell }: { cell: CellSpec }) {
-  const box = SANDBOXES[cell.key];
+function SandboxPanel({ cell, S }: { cell: CellSpec; S: InspectSet }) {
+  const box = S.sandboxes[cell.key];
   const [events, setEvents] = useState<string[]>([]);
   const [results, setResults] = useState<StepResult[] | null>(null);
   const [running, setRunning] = useState(false);
@@ -474,13 +486,13 @@ function SandboxPanel({ cell }: { cell: CellSpec }) {
   );
 }
 
-function LayoutPanel({ board }: { board: () => HTMLElement | null }) {
+function LayoutPanel({ board, S }: { board: () => HTMLElement | null; S: InspectSet }) {
   const [res, setRes] = useState<CheckResult[] | null>(null);
   const [fps, setFps] = useState<number | null>(null);
   const run = async () => {
     const b = board();
     if (!b) return;
-    setRes(runLayoutChecks(b));
+    setRes(S.layoutChecks(b));
     setFps(await measureFps());
   };
   useEffect(() => {

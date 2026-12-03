@@ -2,16 +2,18 @@
 
 # Lightloop UI
 
-**九个会发光的 React 控件，一束在它们之间循环穿行的光。**
+**九个会发光的 React 控件，一束在它们之间循环穿行的光；外加 36 个单色微交互。**
 
-Nine glowing React controls — and one beam of light that loops through them.
+Nine glowing React controls with one beam of light looping through them — plus 36 monochrome micro-interactions.
 
 [![CI](https://github.com/Kuma1338/lightloop-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kuma1338/lightloop-ui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 
 [在线演示 / Live demo](https://kuma1338.github.io/lightloop-ui/) · [English](#english)
 
-<img src="docs/showcase.gif" width="432" alt="Lightloop showcase: nine glowing controls with a comet of light travelling between them" />
+<img src="docs/showcase.gif" width="400" alt="第一集：九个发光控件，一束光在它们之间穿行" /> <img src="docs/moments.gif" width="400" alt="第二集：36 个单色微交互" />
+
+第一集 · 光之巡游　　　　　　　　　　　　第二集 · 36 微交互（[在线](https://kuma1338.github.io/lightloop-ui/?set=moments)）
 
 </div>
 
@@ -106,6 +108,30 @@ import { LightStage, LightAnchor, GlowSwitch, GlowRating, GlowSegment } from 'li
 
 另外导出：`RollingText`（里程表式文字切换）、`useTween`、`useFrame`、`useControllable`，以及纯函数几何模块 `route`。
 
+## 第二集：36 个微交互（Moments）
+
+单色、轻量的 SVG 微交互，全部以同一个 `Moment` 组件驱动，每个交互只是一份定义（`MomentDef`）：
+
+```tsx
+import { Moment, MomentCard, MOMENTS, like, toggleSwitch, stepper } from 'lightloop-ui';
+
+<Moment def={like} autoplay={false} onToggle={(on) => save(on)} />      {/* 切换类 */}
+<Moment def={stepper} autoplay={false} value={n} onValueChange={setN} /> {/* 数值类 */}
+<MomentCard def={toggleSwitch} />                                      {/* 带编号和名称的方块 */}
+{MOMENTS.map((m) => <MomentCard key={m.id} def={m} />)}                 {/* 全部 36 个 */}
+```
+
+| 类型 | 交互 | 包含 |
+| --- | --- | --- |
+| 切换 `toggle` | 点击 / 回车 / 空格；支持受控 `on` + `onToggle` | Switch、Like、Play/Pause、Checkbox、Segmented、Bookmark、Menu、Copy、Dark Mode、Follow、Favorite、Mute、Lock、Add、Pin、Thumbs Up |
+| 单次动画 `cycle` | 点一下播放一整轮 | Send、Search、Submit、Add to Cart、Download、Notify |
+| 加载动效 `loop` | 持续循环；点击暂停 / 继续 | Orbit Pair、Dash Ring、Wire Cube、Pendulum、Twist Lines、Dot Ring、Star Trace、Refresh、Dot Grid、Constellation、Square Trace |
+| 数值 `value` | 拖动 / 点按；`value` + `onValueChange` | Slider、Stepper、Page Dots |
+
+- `autoplay`（默认开启）按原片节奏自动演示：每个交互的切换时刻、动画时长都是从参考视频逐帧测出来的。用户一碰，那一格就交给用户操作。
+- 动画全部跟随舞台时钟：放进 `LightStage` 后，暂停 / 拖动时间轴会让过渡停在中间状态，也能用假时钟逐帧截图。
+- 自定义一个新交互：写一个 `draw(state)` 函数（拿到 `t / on / e / v` 等数值，返回 SVG），再交给 `<Moment def={...} />` 即可。
+
 ## 主题
 
 所有颜色和字体都是 CSS 变量，可以全局覆盖，也可以只改某一个控件：
@@ -140,7 +166,7 @@ npm run build        # 构建组件库 dist/ 和演示站 site/
 
 ### 逐个检查页
 
-演示站顶部的“逐个检查”（`?inspect`）可以逐个组件和原片对照：
+演示站顶部的“逐个检查”（`?inspect`，第二集为 `?inspect&set=moments`）可以逐个组件和原片对照：
 
 - 原片与复刻共用一条时间轴：播放、暂停、逐帧、0.1×～1× 慢放，定格时会先回退 0.8 秒再播到目标时刻，保证过渡状态精确；
 - 四种对比方式：并排、叠加（可调不透明度）、差异（颜色相减，对齐的地方会变黑）、卷帘；
@@ -148,26 +174,28 @@ npm run build        # 构建组件库 dist/ 和演示站 site/
 - 单独操作区：每个组件一个可以直接上手的实例，外加一键自动测试（点击、键盘、输入、拖动，并检查对齐）；
 - 整板布局检查：每个控件外框与原片的像素偏差、是否越界或压住标题、文字是否被截断、光点是否在绘制、帧率。
 
-本地开发时把原视频放到 `reference/halo.mp4` 会自动加载；线上演示站不带原片，可以在页面里选择本地视频文件。
+本地开发时把原视频放到 `reference/halo.mp4`（第二集：`reference/moments.mp4`）会自动加载；线上演示站不带原片，可以在页面里选择本地视频文件。
 
 ### 逐帧对比工具
 
 复刻时用了两个脚本，把演示动画和参考视频逐帧对齐：
 
 ```bash
-# 在 Playwright 假时钟下，把 1080×1350 的展示板停在任意时刻截图
+# 在 Playwright 假时钟下，把 1080×1350 的展示板停在任意时刻截图（第二集加 --set moments）
 node tools/capture.mjs --out .compare/ours 0 0.5 1.25
 node tools/capture.mjs --out .compare/seq --from 0 --to 5.9 --step 0.1
 
 # 和参考帧（60fps、0001.jpg 起编号）比较：生成并排图、差异热力图，以及按格子统计的误差
 node tools/compare.mjs --ref reference/frames --ours .compare/ours --out .compare/report
+# 第二集用 6 × 6 网格统计
+node tools/compare.mjs --layout moments --ref reference/moments-frames --ours .compare/ours --out .compare/report
 ```
 
 参考视频不在仓库里，请自行准备。展示板的时间轴在 `src/demo/timeline.ts`，各控件每个状态切换的时刻都是从参考片逐帧测出来的。
 
 ## 致谢与声明
 
-灵感来自 [@guanmo_ai](https://x.com/guanmo_ai/status/2128362845935157712) 的 “UI Moments” 动效短片 *Halo*。本项目是对这种视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材。名称、文案和品牌元素也都换成了自己的。
+灵感来自 [@guanmo_ai](https://x.com/guanmo_ai) 的 “UI Moments” 系列：动效短片 [*Halo*](https://x.com/guanmo_ai/status/2128362845935157712) 与 [36 个微交互合集](https://x.com/guanmo_ai/status/2128463722331177437)。本项目是对这种视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材。名称、文案和品牌元素也都换成了自己的。
 
 ## English
 
@@ -188,6 +216,8 @@ import 'lightloop-ui/style.css';
 - The showcase (`npm run dev`) replays a 6-second film whose timings were measured frame-by-frame from the reference clip; `tools/capture.mjs` + `tools/compare.mjs` render frames and diff them against reference frames.
 - `?inspect` opens a per-component inspector: the reference clip and the replica on one shared timeline (play / pause / frame step / slow motion), side-by-side, overlay, difference and wipe views, live readouts, layout checks, and a one-click interaction self-test for every control. Transitions inside a stage follow the stage clock, so scrubbing freezes them mid-way like a video.
 
-Inspired by the "UI Moments" short *Halo* by [@guanmo_ai](https://x.com/guanmo_ai/status/2128362845935157712). This is an independent implementation: written from scratch, with no original code or assets, and its own names and copy.
+**Set 2 — Moments:** 36 monochrome SVG micro-interactions (toggles, one-shot cycles, loaders and value controls) driven by one `Moment` component: `<Moment def={like} autoplay={false} onToggle={…} />`. Autoplay replays timings measured from the reference clip; any tap hands the tile to the user.
+
+Inspired by the "UI Moments" series by [@guanmo_ai](https://x.com/guanmo_ai) (*Halo* and the 36-interaction set). This is an independent implementation: written from scratch, with no original code or assets, and its own names and copy.
 
 MIT © Kuma1338

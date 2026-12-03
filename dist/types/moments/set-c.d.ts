@@ -1,0 +1,14 @@
+import type { MomentDef } from './kit';
+export declare const stepper: MomentDef;
+export declare const pageDots: MomentDef;
+export declare const starTrace: MomentDef;
+export declare const notify: MomentDef;
+export declare const refresh: MomentDef;
+export declare const lock: MomentDef;
+export declare const dotGrid: MomentDef;
+export declare const add: MomentDef;
+export declare const constellation: MomentDef;
+export declare const pin: MomentDef;
+export declare const thumbsUp: MomentDef;
+export declare const squareTrace: MomentDef;
+export declare const SET_C: MomentDef[];

@@ -23,6 +23,7 @@ const opt = (name, def) => {
 const url = opt('url', 'http://localhost:5173');
 const out = opt('out', '.compare/ours');
 const lead = Number(opt('lead', '1'));
+const set = opt('set', '');
 const seqFrom = opt('from', null);
 const seqTo = opt('to', null);
 const seqStep = Number(opt('step', '0.1'));
@@ -40,7 +41,7 @@ async function openAt(start) {
   const page = await context.newPage();
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
-  await page.goto(`${url}/?capture=1&t=${start}`, { waitUntil: 'networkidle' });
+  await page.goto(`${url}/?capture=1${set ? `&set=${set}` : ''}&t=${start}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.clock.runFor(16);
   return page;
@@ -70,7 +71,7 @@ for (const t of times) {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   const start = Math.max(0, t - lead);
-  await page.goto(`${url}/?capture=1&t=${start}`, { waitUntil: 'networkidle' });
+  await page.goto(`${url}/?capture=1${set ? `&set=${set}` : ''}&t=${start}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   // let the stage take its first timestamp
   await page.clock.runFor(16);

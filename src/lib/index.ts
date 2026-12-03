@@ -24,3 +24,5 @@ export { RollingText } from './core/RollingText';
 export { useFrame, useTween, useControllable } from './core/hooks';
 export { subscribe, now } from './core/clock';
 export * as route from './core/route';
+
+export * from './moments';

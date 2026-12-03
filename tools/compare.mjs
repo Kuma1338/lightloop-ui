@@ -22,6 +22,7 @@ const refDir = opt('ref', 'reference/frames');
 const oursDir = opt('ours', '.compare/ours');
 const outDir = opt('out', '.compare/report');
 const fps = Number(opt('fps', '60'));
+const layout = opt('layout', 'halo');
 await mkdir(outDir, { recursive: true });
 
 const W = 1080;
@@ -30,11 +31,20 @@ const CELLS = [];
 const cols = [32.5, 370.5, 708.5, 1046.5];
 const rows = [162.5, 534.5, 906.5, 1278.5];
 const names = ['switch', 'search', 'upload', 'slider', 'pass', 'stepper', 'rating', 'segment', 'timer'];
-for (let r = 0; r < 3; r++)
-  for (let c = 0; c < 3; c++)
-    CELLS.push({ name: names[r * 3 + c], x: Math.round(cols[c]), y: Math.round(rows[r]), w: 338, h: 372 });
-CELLS.push({ name: 'header', x: 0, y: 0, w: W, h: 162 });
-CELLS.push({ name: 'footer', x: 0, y: 1279, w: W, h: 71 });
+if (layout === 'moments') {
+  // 6 × 6 grid of 158 × 183 tiles
+  for (let r = 0; r < 6; r++)
+    for (let c = 0; c < 6; c++)
+      CELLS.push({ name: String(r * 6 + c + 1).padStart(2, '0'), x: 31 + c * 172, y: 117 + r * 198, w: 158, h: 183 });
+  CELLS.push({ name: 'header', x: 0, y: 0, w: W, h: 112 });
+  CELLS.push({ name: 'footer', x: 0, y: 1295, w: W, h: 55 });
+} else {
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++)
+      CELLS.push({ name: names[r * 3 + c], x: Math.round(cols[c]), y: Math.round(rows[r]), w: 338, h: 372 });
+  CELLS.push({ name: 'header', x: 0, y: 0, w: W, h: 162 });
+  CELLS.push({ name: 'footer', x: 0, y: 1279, w: W, h: 71 });
+}
 
 async function gray(file) {
   const { data } = await sharp(file).resize(W, H).blur(1.2).greyscale().raw().toBuffer({ resolveWithObject: true });

@@ -1,7 +1,7 @@
 {
   "name": "lightloop-ui",
-  "version": "0.1.0",
-  "description": "Nine glowing React controls and one comet of light that loops through them.",
+  "version": "0.2.0",
+  "description": "Nine glowing React controls with a looping comet of light, plus 36 monochrome micro-interactions.",
   "type": "module",
   "license": "MIT",
   "main": "./dist/lightloop.js",

@@ -52,7 +52,7 @@ function useFilm(active: boolean) {
   return film;
 }
 
-function ClockBridge() {
+export function ClockBridge() {
   const clock = useStageClock();
   useEffect(() => {
     (window as unknown as { __lightloop?: unknown }).__lightloop = { time: clock };

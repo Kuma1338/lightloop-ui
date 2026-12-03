@@ -1,0 +1,14 @@
+import type { MomentDef } from './kit';
+export declare const orbitPair: MomentDef;
+export declare const toggleSwitch: MomentDef;
+export declare const like: MomentDef;
+export declare const playPause: MomentDef;
+export declare const checkbox: MomentDef;
+export declare const dashRing: MomentDef;
+export declare const send: MomentDef;
+export declare const segmented: MomentDef;
+export declare const bookmark: MomentDef;
+export declare const search: MomentDef;
+export declare const submit: MomentDef;
+export declare const menu: MomentDef;
+export declare const SET_A: MomentDef[];

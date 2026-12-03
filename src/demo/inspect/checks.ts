@@ -22,14 +22,15 @@ export function runLayoutChecks(board: Board): CheckResult[] {
       continue;
     }
     const r = boardRect(board, track);
-    const ref = c.refRect;
+    const ref = c.refRect!;
+    const tol = c.rectTol ?? 3;
     const d = { x: r.x - ref.x, y: r.y - ref.y, w: r.w - ref.w, h: r.h - ref.h };
     const worst = Math.max(...Object.values(d).map(Math.abs));
     out.push({
       group: '位置（与原片外框对比）',
       name: `${c.n} ${c.zh}`,
-      status: worst <= c.rectTol ? 'pass' : worst <= c.rectTol * 2 ? 'warn' : 'fail',
-      detail: `Δx ${fmt(d.x)}  Δy ${fmt(d.y)}  Δ宽 ${fmt(d.w)}  Δ高 ${fmt(d.h)} px（容差 ${c.rectTol}）`,
+      status: worst <= tol ? 'pass' : worst <= tol * 2 ? 'warn' : 'fail',
+      detail: `Δx ${fmt(d.x)}  Δy ${fmt(d.y)}  Δ宽 ${fmt(d.w)}  Δ高 ${fmt(d.h)} px（容差 ${tol}）`,
     });
 
     // stays inside its cell and clear of the cell label
