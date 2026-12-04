@@ -1,0 +1,30 @@
+name: 问题反馈
+description: 组件表现异常、报错或和原片不一致
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: 哪个组件
+      placeholder: 例如 GlassDock / Moment(like) / GlowSlider
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望的表现和实际表现，最好附截图或录屏
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 …
+        2. 点击 …
+  - type: input
+    id: env
+    attributes:
+      label: 浏览器与设备
+      placeholder: 例如 iOS 18 Safari / macOS Chrome 131

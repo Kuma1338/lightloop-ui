@@ -1,61 +1,104 @@
 <div align="center">
 
-# Lightloop UI
+<a href="https://kuma1338.github.io/lightloop-ui/"><img src="docs/banner.png" alt="Lightloop UI — 会发光的 React 组件、36 个微交互、液态玻璃" width="100%" /></a>
 
-**九个会发光的 React 控件，一束在它们之间循环穿行的光；36 个单色微交互；7 个液态玻璃组件。**
+<br />
 
-Nine glowing React controls with one beam of light looping through them — plus 36 monochrome micro-interactions and 7 liquid-glass components.
+[![CI](https://img.shields.io/github/actions/workflow/status/Kuma1338/lightloop-ui/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Kuma1338/lightloop-ui/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/github/actions/workflow/status/Kuma1338/lightloop-ui/pages.yml?branch=main&style=flat-square&label=demo&logo=githubpages&logoColor=white&color=57d5ff)](https://kuma1338.github.io/lightloop-ui/)
+[![Release](https://img.shields.io/github/v/release/Kuma1338/lightloop-ui?style=flat-square&color=b86bff&logo=github)](https://github.com/Kuma1338/lightloop-ui/releases)
+[![React](https://img.shields.io/badge/React-18%2B-61dafb?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.json)
+[![gzip](https://img.shields.io/badge/gzip-40%20KB%20JS%20%2B%205%20KB%20CSS-ff5c8a?style=flat-square)](dist)
+[![License](https://img.shields.io/badge/license-MIT-ffb056?style=flat-square)](LICENSE)
 
-[![CI](https://github.com/Kuma1338/lightloop-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kuma1338/lightloop-ui/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-
-[在线演示 / Live demo](https://kuma1338.github.io/lightloop-ui/) · [English](#english)
-
-<img src="docs/showcase.gif" width="400" alt="第一集：九个发光控件，一束光在它们之间穿行" /> <img src="docs/moments.gif" width="400" alt="第二集：36 个单色微交互" />
-
-第一集 · 光之巡游　　　　　　　　　　　　第二集 · 36 微交互（[在线](https://kuma1338.github.io/lightloop-ui/?set=moments)）
-
-<img src="docs/glass.gif" width="480" alt="第三集：液态玻璃" />
-
-第三集 · 液态玻璃（[在线](https://kuma1338.github.io/lightloop-ui/?set=glass)）
+**[在线演示](https://kuma1338.github.io/lightloop-ui/)** &nbsp;·&nbsp; **[逐个检查](https://kuma1338.github.io/lightloop-ui/?inspect)** &nbsp;·&nbsp; **[更新日志](CHANGELOG.md)** &nbsp;·&nbsp; **[English](#english)**
 
 </div>
 
----
+<br />
 
-## 特性
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="https://kuma1338.github.io/lightloop-ui/"><img src="docs/showcase.gif" alt="第一集：光之巡游" width="100%" /></a>
+<br /><b>01 · 光之巡游</b>
+<br /><sub>9 个发光控件，一束光沿着它们的轮廓循环巡游</sub>
+<br /><sub><a href="https://kuma1338.github.io/lightloop-ui/">演示</a> · <a href="#第一集光之巡游">文档</a></sub>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://kuma1338.github.io/lightloop-ui/?set=moments"><img src="docs/moments.gif" alt="第二集：36 个微交互" width="100%" /></a>
+<br /><b>02 · 36 个微交互</b>
+<br /><sub>单色 SVG 微交互：切换、单次动画、加载、数值</sub>
+<br /><sub><a href="https://kuma1338.github.io/lightloop-ui/?set=moments">演示</a> · <a href="#第二集36-个微交互">文档</a></sub>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://kuma1338.github.io/lightloop-ui/?set=glass"><img src="docs/glass.gif" alt="第三集：液态玻璃" width="100%" /></a>
+<br /><b>03 · 液态玻璃</b>
+<br /><sub>WebGL 实时折射、色散的 7 个玻璃组件</sub>
+<br /><sub><a href="https://kuma1338.github.io/lightloop-ui/?set=glass">演示</a> · <a href="#第三集液态玻璃">文档</a></sub>
+</td>
+</tr>
+</table>
 
-- **9 个完整控件**：开关、搜索框、上传条、滑块、全息卡、步进器、评分、分段控件、专注计时器。全部可交互，支持受控 / 非受控两种用法。
-- **光路舞台 `LightStage`**：用 `LightAnchor` 把任意元素标成路线上的一站。光沿控件轮廓走一段，再沿贝塞尔曲线飞向下一站。布局变化（响应式、缩放、旋转屏幕）时路线自动重算。
-- **彩虹描边 + 辉光**：每个控件都有一圈缓慢旋转的彩虹描边。亮度跟控件状态走（开关打开、上传完成会更亮），光经过时还会被“点亮”。
-- **可访问**：语义化角色（`switch` / `slider` / `radiogroup` / `progressbar` …），支持键盘操作，尊重 `prefers-reduced-motion`。
-- **一个 rAF 循环驱动全部动画**：整页只有一个 `requestAnimationFrame`。动画对时钟是确定性的，配合 Playwright 假时钟可以逐帧复现。
-- 零运行时依赖（只需 React ≥ 18），JS 约 10 KB gzip，CSS 约 4 KB gzip。
+## 目录
 
-## 安装
+- [亮点](#亮点)
+- [快速开始](#快速开始)
+- [第一集：光之巡游](#第一集光之巡游)
+- [第二集：36 个微交互](#第二集36-个微交互)
+- [第三集：液态玻璃](#第三集液态玻璃)
+- [主题定制](#主题定制)
+- [逐帧还原工具链](#逐帧还原工具链)
+- [开发](#开发)
+- [致谢与声明](#致谢与声明)
+- [English](#english)
+
+## 亮点
+
+|  |  |
+| --- | --- |
+| 🎬 **逐帧还原** | 每个控件的状态切换时刻、动画曲线都从参考视频逐帧测量，自带对照工具和“逐个检查”页面 |
+| 🧩 **真组件，不是动画** | 52 个组件（9 + 36 + 7），受控 / 非受控两种写法，键盘操作与读屏语义（ARIA） |
+| ⏱ **确定性时钟** | 整页只有一个 `requestAnimationFrame`，所有过渡跟随舞台时钟，可暂停、可拖动、可逐帧截图 |
+| 🔮 **WebGL 玻璃** | 折射、放大、色散、高光全部在着色器里实时计算；不支持 WebGL 时自动降级为磨砂 |
+| 🪶 **零运行时依赖** | 只需要 React ≥ 18；JS 约 40 KB gzip，CSS 约 5 KB gzip |
+| ✅ **有测试** | Vitest 单元测试 + Playwright 端到端测试（桌面与手机视口），每次提交自动跑 |
+
+## 快速开始
 
 ```bash
-# 直接从 GitHub 安装（仓库内已包含构建好的 dist/）
+# 从 GitHub 安装（仓库内含构建好的 dist/）
 npm i github:Kuma1338/lightloop-ui
 ```
 
 ```tsx
-import { GlowSwitch, GlowSlider } from 'lightloop-ui';
+import { GlowSwitch, Moment, like, GlassDock } from 'lightloop-ui';
 import 'lightloop-ui/style.css';
 
-export default function Settings() {
+export default function App() {
   return (
     <>
       <GlowSwitch label="Airplane mode" defaultChecked />
-      <GlowSlider label="VOLUME" defaultValue={62} />
+      <Moment def={like} autoplay={false} onToggle={(on) => console.log(on)} />
+      <GlassDock onValueChange={(i) => console.log(i)} />
     </>
   );
 }
 ```
 
-字体：样式默认使用 `Inter` 和 `JetBrains Mono`，没有安装时会回退到系统字体。想要和演示完全一致，可以安装 `@fontsource/inter` 与 `@fontsource/jetbrains-mono`。
+> [!TIP]
+> 样式默认使用 `Inter` 与 `JetBrains Mono`，没装时回退到系统字体。想和演示完全一致，安装 `@fontsource/inter` 和 `@fontsource/jetbrains-mono` 即可。
 
-## 让光跑起来
+---
+
+## 第一集：光之巡游
+
+九个带彩虹描边与辉光的控件，加上一个 `LightStage`：用 `LightAnchor` 标记路线上的每一站，光沿控件轮廓走一段，再沿贝塞尔曲线飞向下一站；布局变化时路线自动重算。
+
+- `route`：光依次经过的 anchor id，首尾相连成环；每一站花 `legDuration` 秒（沿轮廓 + 飞行）。
+- 端口 `{ side, at }`：`side` 为 `top / right / bottom / left`，`at` 为 0~1。
+- 光沿 anchor 内第一个带 `data-ll-track` 的元素走（内置控件都已设置），普通 `div` 也能当一站。
 
 ```tsx
 import { LightStage, LightAnchor, GlowSwitch, GlowRating, GlowSegment } from 'lightloop-ui';
@@ -67,18 +110,14 @@ import { LightStage, LightAnchor, GlowSwitch, GlowRating, GlowSegment } from 'li
   <LightAnchor id="b" enter={{ side: 'left' }} exit={{ side: 'bottom' }}>
     <GlowRating />
   </LightAnchor>
-  <LightAnchor id="c" enter={{ side: 'top', at: 0.3 }} exit={{ side: 'left' }} dir="cw">
+  <LightAnchor id="c" enter={{ side: 'top', at: 0.3 }} exit={{ side: 'left' }}>
     <GlowSegment />
   </LightAnchor>
 </LightStage>
 ```
 
-- `route`：光依次经过的 anchor id，首尾相连成环。
-- 每一站花 `legDuration` 秒：先沿轮廓从 `enter` 走到 `exit`，再飞到下一站的 `enter`。
-- 端口 `{ side, at }`：`side` 取 `top / right / bottom / left`，`at` 取 0~1，表示在这条边上的位置。
-- 光沿的是 anchor 内第一个带 `data-ll-track` 的元素的轮廓（所有内置控件都已设置），所以普通的 `div` 也能当作一站。
-
-### `LightStage` 属性
+<details>
+<summary><b>LightStage 属性</b></summary>
 
 | 属性 | 默认 | 说明 |
 | --- | --- | --- |
@@ -89,66 +128,77 @@ import { LightStage, LightAnchor, GlowSwitch, GlowRating, GlowSegment } from 'li
 | `trailColors` | 白→粉→紫→蓝→青 | 拖尾颜色（从头到尾） |
 | `offset` | `6` | 光与轮廓之间的距离（px） |
 | `spinSpeed` | `22` | 彩虹描边旋转速度（°/s） |
-| `paused` / `timeOffset` | — | 暂停 / 时间偏移（做截图、做演示用） |
-| `clock` | — | 外部时钟（秒），例如视频的 `currentTime`；设置后舞台完全跟随它 |
+| `paused` / `timeOffset` | — | 暂停 / 时间偏移（截图、演示用） |
+| `clock` | — | 外部时钟（秒），例如视频的 `currentTime` |
 
-舞台里所有控件的过渡动画都跟随舞台时钟：暂停、拖动、逐帧时，过渡会像视频一样停在中间状态。`useStageClock()` / `useStageFrame(cb)` 可以拿到这个时钟，让自己的动画和光同步。
+`useStageClock()` / `useStageFrame(cb)` 可以拿到舞台时钟，让自己的动画与光同步。
 
-## 组件
+</details>
 
-所有控件都同时支持受控（`value` + `onValueChange`）和非受控（`defaultValue`）两种写法。
+<details>
+<summary><b>9 个控件的属性</b></summary>
+
+所有控件都支持受控（`value` + `onValueChange`）和非受控（`defaultValue`）。
 
 | 组件 | 主要属性 | 交互 / 无障碍 |
 | --- | --- | --- |
 | `GlowSwitch` | `checked` `defaultChecked` `onCheckedChange` `label` `onLabel` `offLabel` | `role="switch"`，空格 / 回车 |
-| `GlowSearch` | `value` `defaultValue` `onValueChange` `placeholder` `results` `formatResults` `caret` | 原生 `input[type=search]`；`results` 不为空时显示结果胶囊（`role="status"`） |
-| `GlowUpload` | `fileName` `progress`(0~1) `status` `doneLabel` | `role="progressbar"`；进度满后显示 Done 和对勾 |
-| `GlowSlider` | `value` `defaultValue` `min` `max` `step` `label` `showValue` `formatValue` | 拖动；方向键 / PageUp / PageDown / Home / End；`role="slider"` |
-| `HoloPass` | `title` `brand` `serial` `meta` `collected` `onCollectedChange` `float` `tilt` `code` | 点击收藏（`aria-pressed`）；卡片随指针倾斜、待机时漂浮 |
-| `GlowStepper` | `value` `defaultValue` `min` `max` `step` `unit` `format` `label` | ± 按钮，数字像里程表一样滚动 |
-| `GlowRating` | `value` `defaultValue` `max` `colors` `thanksLabel` | `role="radiogroup"`，方向键；再次点击当前星可清零 |
-| `GlowSegment` | `options` `value` `defaultValue` `label` | `role="radiogroup"`，方向键；发光滑块会跟随选中项 |
-| `FocusTimer` | `duration` `remaining` `status` `autoStart` `onComplete` `onStatusChange` | 点击开始 / 暂停 / 重置；圆环随剩余时间收缩 |
+| `GlowSearch` | `value` `onValueChange` `placeholder` `results` `formatResults` `caret` | 原生搜索框；有结果时显示胶囊（`role="status"`） |
+| `GlowUpload` | `fileName` `progress`(0~1) `status` `doneLabel` | `role="progressbar"`；满格显示 Done 与对勾 |
+| `GlowSlider` | `value` `min` `max` `step` `label` `showValue` `formatValue` | 拖动；方向键 / PageUp / PageDown / Home / End |
+| `HoloPass` | `title` `brand` `serial` `meta` `collected` `onCollectedChange` `float` `tilt` | 点击收藏（`aria-pressed`），随指针倾斜 |
+| `GlowStepper` | `value` `min` `max` `step` `unit` `format` `label` | ± 按钮，里程表式数字滚动 |
+| `GlowRating` | `value` `max` `colors` `thanksLabel` | `role="radiogroup"`，方向键；再点当前星清零 |
+| `GlowSegment` | `options` `value` `label` | `role="radiogroup"`，方向键 |
+| `FocusTimer` | `duration` `remaining` `status` `autoStart` `onComplete` | 点击开始 / 暂停 / 重置 |
 
-另外导出：`RollingText`（里程表式文字切换）、`useTween`、`useFrame`、`useControllable`，以及纯函数几何模块 `route`。
+另外导出 `RollingText`、`useTween`、`useFrame`、`useControllable` 与几何模块 `route`。
 
-## 第二集：36 个微交互（Moments）
+</details>
 
-单色、轻量的 SVG 微交互，全部以同一个 `Moment` 组件驱动，每个交互只是一份定义（`MomentDef`）：
+## 第二集：36 个微交互
+
+单色、轻量的 SVG 微交互，全部由同一个 `Moment` 组件驱动，每个交互只是一份定义（`MomentDef`）。`autoplay`（默认开启）按原片节奏自动演示，用户一碰，那一格就交给用户操作。
+
+| 类型 | 交互 | 数量 |
+| --- | --- | --- |
+| 切换 `toggle` | 点击 / 回车 / 空格；受控 `on` + `onToggle` | 16 |
+| 单次动画 `cycle` | 点一下播放一整轮 | 6 |
+| 加载动效 `loop` | 持续循环；点击暂停 / 继续 | 11 |
+| 数值 `value` | 拖动 / 点按；`value` + `onValueChange` | 3 |
 
 ```tsx
-import { Moment, MomentCard, MOMENTS, like, toggleSwitch, stepper } from 'lightloop-ui';
+import { Moment, MomentCard, MOMENTS, like, stepper } from 'lightloop-ui';
 
-<Moment def={like} autoplay={false} onToggle={(on) => save(on)} />      {/* 切换类 */}
-<Moment def={stepper} autoplay={false} value={n} onValueChange={setN} /> {/* 数值类 */}
-<MomentCard def={toggleSwitch} />                                      {/* 带编号和名称的方块 */}
-{MOMENTS.map((m) => <MomentCard key={m.id} def={m} />)}                 {/* 全部 36 个 */}
+<Moment def={like} autoplay={false} onToggle={save} />
+<Moment def={stepper} autoplay={false} value={n} onValueChange={setN} />
+{MOMENTS.map((m) => <MomentCard key={m.id} def={m} />)}
 ```
 
-| 类型 | 交互 | 包含 |
-| --- | --- | --- |
-| 切换 `toggle` | 点击 / 回车 / 空格；支持受控 `on` + `onToggle` | Switch、Like、Play/Pause、Checkbox、Segmented、Bookmark、Menu、Copy、Dark Mode、Follow、Favorite、Mute、Lock、Add、Pin、Thumbs Up |
-| 单次动画 `cycle` | 点一下播放一整轮 | Send、Search、Submit、Add to Cart、Download、Notify |
-| 加载动效 `loop` | 持续循环；点击暂停 / 继续 | Orbit Pair、Dash Ring、Wire Cube、Pendulum、Twist Lines、Dot Ring、Star Trace、Refresh、Dot Grid、Constellation、Square Trace |
-| 数值 `value` | 拖动 / 点按；`value` + `onValueChange` | Slider、Stepper、Page Dots |
+<details>
+<summary><b>全部 36 个</b></summary>
 
-- `autoplay`（默认开启）按原片节奏自动演示：每个交互的切换时刻、动画时长都是从参考视频逐帧测出来的。用户一碰，那一格就交给用户操作。
-- 动画全部跟随舞台时钟：放进 `LightStage` 后，暂停 / 拖动时间轴会让过渡停在中间状态，也能用假时钟逐帧截图。
-- 自定义一个新交互：写一个 `draw(state)` 函数（拿到 `t / on / e / v` 等数值，返回 SVG），再交给 `<Moment def={...} />` 即可。
+| # | 名称 | # | 名称 | # | 名称 | # | 名称 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 01 | Orbit Pair | 10 | Search | 19 | Pendulum | 28 | Notify |
+| 02 | Switch | 11 | Submit | 20 | Download | 29 | Refresh |
+| 03 | Like | 12 | Menu | 21 | Twist Lines | 30 | Lock |
+| 04 | Play / Pause | 13 | Copy | 22 | Favorite | 31 | Dot Grid |
+| 05 | Checkbox | 14 | Slider | 23 | Dot Ring | 32 | Add |
+| 06 | Dash Ring | 15 | Dark Mode | 24 | Mute | 33 | Constellation |
+| 07 | Send | 16 | Wire Cube | 25 | Stepper | 34 | Pin |
+| 08 | Segmented | 17 | Add to Cart | 26 | Page Dots | 35 | Thumbs Up |
+| 09 | Bookmark | 18 | Follow | 27 | Star Trace | 36 | Square Trace |
 
-## 第三集：液态玻璃（Liquid Glass）
+自定义新交互：写一个 `draw(state)`（拿到 `t / on / e / v` 等数值，返回 SVG），交给 `<Moment def={...} />` 即可。
 
-折射、放大、色散、高光与阴影都在 WebGL 片元着色器里实时计算（`GlassRenderer`）；浏览器不支持 WebGL 时自动降级为磨砂玻璃。
+</details>
 
-| 组件 | 说明 | 交互 / 无障碍 |
-| --- | --- | --- |
-| `GlassDock` | 一滴玻璃在图标间滑动，前沿先走、后沿跟上，滑动时被拉长并出现色散 | `role="tablist"`，点击 / ← → |
-| `CommandBar` | 深色命令栏，建议命令滚动轮换，一束光沿边框巡游 | 可输入，回车触发 `onRun` |
-| `FocalDial` | 焦距刻度尺，中心附近刻度更亮更长 | `role="slider"`，拖动 / 方向键（Shift 加速）/ Home / End |
-| `LensText` | 玻璃球透镜在大字上漂浮：倒像、放大、色散 | 拖动透镜 |
-| `GlassButton` | Deploy → 玻璃随进度灌满 → ✓ Complete + 光环 | 点击；`progress` 可受控；`onAction` / `onComplete`；进度用 `role="status"` 播报 |
-| `AtomOrbit` | 发光原子核 + 三条带刻度轨道，电子拖彗尾 | 纯展示 |
-| `OrbNav` / `PlasmaOrb` | 深色导航栏，左侧玻璃球内光丝流动 | 按钮，`aria-current` 标记当前项 |
+## 第三集：液态玻璃
+
+折射、放大、色散、高光与阴影都在 WebGL 片元着色器里实时计算（`GlassRenderer`），不支持 WebGL 时自动降级为磨砂玻璃。
+
+<p align="center"><img src="docs/orbnav.png" width="520" alt="等离子玻璃球导航 OrbNav" /></p>
 
 ```tsx
 import { GlassDock, GlassButton, FocalDial, OrbNav } from 'lightloop-ui';
@@ -156,18 +206,26 @@ import { GlassDock, GlassButton, FocalDial, OrbNav } from 'lightloop-ui';
 <GlassDock value={tab} onValueChange={setTab} />
 <GlassButton label="Deploy" onAction={start} onComplete={done} />
 <FocalDial value={mm} onValueChange={setMm} min={12} max={120} />
-<OrbNav items={[{ id: 'home', label: 'Home', icon: 'home' }]} value="home" />
+<OrbNav items={[{ id: 'home', label: 'Home', icon: 'home' }]} />
 ```
 
-展示板 `?set=glass`（六格，5 秒循环）与 `?set=orb`（玻璃球导航）按原片节奏自动演示；`FocalDial` 的数值曲线、`GlassButton` 的进度曲线、`LensText` 的 8 字路线都是从原片逐帧测出来的。
+| 组件 | 说明 | 交互 / 无障碍 |
+| --- | --- | --- |
+| `GlassDock` | 玻璃滴在图标间滑动，前沿先走、后沿跟上，滑动时色散 | `role="tablist"`，点击 / ← → |
+| `CommandBar` | 建议命令滚动轮换，一束光沿边框巡游 | 可输入，回车触发 `onRun` |
+| `FocalDial` | 焦距刻度尺，中心刻度更亮更长 | `role="slider"`，拖动 / 方向键（Shift 加速） |
+| `LensText` | 玻璃球透镜在大字上漂浮：倒像、放大、色散 | 拖动透镜 |
+| `GlassButton` | Deploy → 玻璃灌满 → ✓ Complete + 光环 | 点击；`progress` 可受控；进度用 `role="status"` 播报 |
+| `AtomOrbit` | 发光原子核与三条带刻度的轨道 | 纯展示 |
+| `OrbNav` / `PlasmaOrb` | 深色导航栏，玻璃球内光丝流动 | `aria-current` 标记当前项 |
 
-## 主题
+## 主题定制
 
 所有颜色和字体都是 CSS 变量，可以全局覆盖，也可以只改某一个控件：
 
 ```css
 :root {
-  --ll-c1: #ffb056; /* 彩虹：橙 */
+  --ll-c1: #ffb056; /* 橙 */
   --ll-c2: #ff5c8a; /* 粉 */
   --ll-c3: #b86bff; /* 紫 */
   --ll-c4: #5a7dff; /* 蓝 */
@@ -183,72 +241,75 @@ import { GlassDock, GlassButton, FocalDial, OrbNav } from 'lightloop-ui';
 }
 ```
 
+## 逐帧还原工具链
+
+这个仓库的每个组件都和参考视频逐帧对照过，工具也一起开源了：
+
+| 工具 | 作用 |
+| --- | --- |
+| **逐个检查页** `?inspect&set=…` | 原片与复刻共用一条时间轴（播放 / 暂停 / 逐帧 / 慢放），并排、叠加、差异、卷帘四种对照；实时读数、整板布局检查、每个组件一键自动测试 |
+| `tools/capture.mjs` | 在 Playwright 假时钟下把展示板停在任意时刻截图，或按固定步长连续截图 |
+| `tools/compare.mjs` | 与参考帧比较，输出并排图、差异热力图和按格统计的误差 |
+
+<details>
+<summary><b>用法</b></summary>
+
+```bash
+# 截图：第一集默认；第二集 --set moments；第三集 --set glass --size 1280x1080 或 --set orb --size 836x718
+node tools/capture.mjs --out .compare/ours 0 0.5 1.25
+node tools/capture.mjs --out .compare/seq --from 0 --to 5.9 --step 0.1
+
+# 对比：参考帧为 60fps、0001.jpg 起编号；第二集加 --layout moments
+node tools/compare.mjs --ref reference/frames --ours .compare/ours --out .compare/report
+```
+
+参考视频不在仓库里。本地开发时把它们放到 `reference/halo.mp4`、`moments.mp4`、`glass.mp4`、`orb.mp4`，检查页会自动加载；线上演示站可以在页面里选择本地视频文件。
+
+</details>
+
 ## 开发
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173 演示站
-npm test             # 单元测试（Vitest + Testing Library）
-npm run e2e          # 端到端测试（Playwright，桌面 + 手机视口）
-npm run build        # 构建组件库 dist/ 和演示站 site/
+npm run dev        # 演示站 http://localhost:5173
+npm test           # 单元测试（Vitest + Testing Library）
+npm run e2e        # 端到端测试（Playwright，桌面 + 手机视口）
+npm run build      # 构建组件库 dist/ 与演示站 site/
 ```
 
-### 逐个检查页
-
-演示站顶部的“逐个检查”（`?inspect`；第二集 `?inspect&set=moments`；第三集 `?inspect&set=glass`、`?inspect&set=orb`）可以逐个组件和原片对照：
-
-- 原片与复刻共用一条时间轴：播放、暂停、逐帧、0.1×～1× 慢放，定格时会先回退 0.8 秒再播到目标时刻，保证过渡状态精确；
-- 四种对比方式：并排、叠加（可调不透明度）、差异（颜色相减，对齐的地方会变黑）、卷帘；
-- 实时读数：开关位置、滑块数值、进度、亮星数、选中项、计时器状态等，原片数值来自逐帧测量；
-- 单独操作区：每个组件一个可以直接上手的实例，外加一键自动测试（点击、键盘、输入、拖动，并检查对齐）；
-- 整板布局检查：每个控件外框与原片的像素偏差、是否越界或压住标题、文字是否被截断、光点是否在绘制、帧率。
-
-本地开发时把原视频放到 `reference/halo.mp4`（第二集 `reference/moments.mp4`，第三集 `reference/glass.mp4`、`reference/orb.mp4`）会自动加载；线上演示站不带原片，可以在页面里选择本地视频文件。
-
-### 逐帧对比工具
-
-复刻时用了两个脚本，把演示动画和参考视频逐帧对齐：
-
-```bash
-# 在 Playwright 假时钟下，把展示板停在任意时刻截图（第二集 --set moments；第三集 --set glass --size 1280x1080 / --set orb --size 836x718）
-node tools/capture.mjs --out .compare/ours 0 0.5 1.25
-node tools/capture.mjs --out .compare/seq --from 0 --to 5.9 --step 0.1
-
-# 和参考帧（60fps、0001.jpg 起编号）比较：生成并排图、差异热力图，以及按格子统计的误差
-node tools/compare.mjs --ref reference/frames --ours .compare/ours --out .compare/report
-# 第二集用 6 × 6 网格统计
-node tools/compare.mjs --layout moments --ref reference/moments-frames --ours .compare/ours --out .compare/report
-```
-
-参考视频不在仓库里，请自行准备。展示板的时间轴在 `src/demo/timeline.ts`，各控件每个状态切换的时刻都是从参考片逐帧测出来的。
+欢迎提 Issue 和 PR，提交前请看 [贡献指南](CONTRIBUTING.md)。
 
 ## 致谢与声明
 
-灵感来自 [@guanmo_ai](https://x.com/guanmo_ai) 的 “UI Moments” 系列：动效短片 [*Halo*](https://x.com/guanmo_ai/status/2128362845935157712) 与 [36 个微交互合集](https://x.com/guanmo_ai/status/2128463722331177437)；第三集灵感来自 [@VaneAILab 的液态玻璃小交互](https://x.com/VaneAILab/status/2128352946853429381) 与 [@MONABLIZUIUX 的玻璃球导航](https://x.com/MONABLIZUIUX/status/2128401988773728405)。本项目是对这种视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材。名称、文案和品牌元素也都换成了自己的。
+灵感来自 [@guanmo_ai](https://x.com/guanmo_ai) 的 “UI Moments” 系列（[*Halo*](https://x.com/guanmo_ai/status/2128362845935157712)、[36 个微交互](https://x.com/guanmo_ai/status/2128463722331177437)），以及 [@VaneAILab 的液态玻璃小交互](https://x.com/VaneAILab/status/2128352946853429381) 与 [@MONABLIZUIUX 的玻璃球导航](https://x.com/MONABLIZUIUX/status/2128401988773728405)。本项目是对这些视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材，名称、文案与品牌元素也都换成了自己的。
+
+---
 
 ## English
 
-Lightloop UI is a small React component library: nine glowing, fully interactive controls (switch, search, upload, slider, holo pass, stepper, rating, segmented control, focus timer) plus `LightStage`, which sends one or more comets of light around any set of elements you mark with `LightAnchor`. The light runs along each control's outline, then flies along a curve to the next one, and the route re-measures itself whenever the layout changes.
+**Lightloop UI** is a React component library in three sets, each recreated frame-by-frame from a reference clip:
+
+1. **Halo** — nine glowing, fully interactive controls (switch, search, upload, slider, holo pass, stepper, rating, segmented control, focus timer) plus `LightStage`, which sends comets of light along each control's outline and between them.
+2. **Moments** — 36 monochrome SVG micro-interactions (toggles, one-shot cycles, loaders, value controls) driven by one `Moment` component.
+3. **Liquid glass** — `GlassDock`, `CommandBar`, `FocalDial`, `LensText`, `GlassButton`, `AtomOrbit`, `OrbNav` / `PlasmaOrb`, with refraction, magnification and dispersion computed in a WebGL shader (frosted fallback).
 
 ```bash
 npm i github:Kuma1338/lightloop-ui
 ```
 
 ```tsx
-import { LightStage, LightAnchor, GlowSwitch } from 'lightloop-ui';
+import { GlowSwitch, Moment, like, GlassDock } from 'lightloop-ui';
 import 'lightloop-ui/style.css';
 ```
 
-- Controlled or uncontrolled, accessible roles, keyboard support, `prefers-reduced-motion` aware.
-- A single shared `requestAnimationFrame` loop drives everything; animations are deterministic against the clock, so a faked clock can reproduce any frame.
-- Theme with CSS custom properties (`--ll-c1 … --ll-c6`, `--ll-font-sans`, `--ll-font-mono`, per-control size variables).
-- The showcase (`npm run dev`) replays a 6-second film whose timings were measured frame-by-frame from the reference clip; `tools/capture.mjs` + `tools/compare.mjs` render frames and diff them against reference frames.
-- `?inspect` opens a per-component inspector: the reference clip and the replica on one shared timeline (play / pause / frame step / slow motion), side-by-side, overlay, difference and wipe views, live readouts, layout checks, and a one-click interaction self-test for every control. Transitions inside a stage follow the stage clock, so scrubbing freezes them mid-way like a video.
+- Controlled or uncontrolled, accessible roles and keyboard support; zero runtime dependencies besides React ≥ 18.
+- One shared `requestAnimationFrame` loop; every transition follows the stage clock, so it can be paused, scrubbed and captured frame-by-frame.
+- Themeable through CSS custom properties (`--ll-c1 … --ll-c6`, fonts, per-control sizes).
+- Ships the fidelity tooling: a per-component inspector (`?inspect`) that plays the reference clip and the replica on one timeline with side-by-side / overlay / difference / wipe views, plus `tools/capture.mjs` and `tools/compare.mjs`.
 
-**Set 2 — Moments:** 36 monochrome SVG micro-interactions (toggles, one-shot cycles, loaders and value controls) driven by one `Moment` component: `<Moment def={like} autoplay={false} onToggle={…} />`. Autoplay replays timings measured from the reference clip; any tap hands the tile to the user.
+Independent implementation inspired by [@guanmo_ai](https://x.com/guanmo_ai), [@VaneAILab](https://x.com/VaneAILab/status/2128352946853429381) and [@MONABLIZUIUX](https://x.com/MONABLIZUIUX/status/2128401988773728405) — no original code or assets.
 
-**Set 3 — Liquid glass:** `GlassDock`, `CommandBar`, `FocalDial`, `LensText`, `GlassButton`, `AtomOrbit` and `OrbNav`/`PlasmaOrb`; refraction, magnification, dispersion and highlights are computed in a WebGL fragment shader (`GlassRenderer`) with a frosted fallback.
-
-Inspired by the "UI Moments" series by [@guanmo_ai](https://x.com/guanmo_ai) (*Halo* and the 36-interaction set), and by liquid-glass work from [@VaneAILab](https://x.com/VaneAILab/status/2128352946853429381) and [@MONABLIZUIUX](https://x.com/MONABLIZUIUX/status/2128401988773728405). This is an independent implementation: written from scratch, with no original code or assets, and its own names and copy.
-
-MIT © Kuma1338
+<div align="center">
+<br />
+<sub>MIT © Kuma1338 · <a href="https://kuma1338.github.io/lightloop-ui/">kuma1338.github.io/lightloop-ui</a></sub>
+</div>
