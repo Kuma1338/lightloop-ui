@@ -2,6 +2,15 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.4.0] — 2026-12-04 · 第四集：边框光束
+
+### 新增
+- `GlowBeam`：包住任意元素，一束彩色光沿边框流动。5 种形态（`md` / `sm` / `line` / `pulse-inner` / `pulse-outside`）、8 种配色、深浅主题、淡入淡出与回调，圆角自动读取。
+- 演示站 `?set=beam`：可调参数的试验台 + 与参考组件同布局的对照板；逐个检查页支持第四集。
+
+### 改进
+- 手机上合集切换条自动滚到当前一集。
+
 ## [0.3.0] — 2026-12-04 · 第三集：液态玻璃
 
 ### 新增
@@ -35,6 +44,7 @@
 - 9 个发光控件与 `LightStage` / `LightAnchor` 光路舞台。
 - 逐帧对比工具 `tools/capture.mjs`、`tools/compare.mjs`；CI 与 GitHub Pages。
 
+[0.4.0]: https://github.com/Kuma1338/lightloop-ui/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Kuma1338/lightloop-ui/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Kuma1338/lightloop-ui/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Kuma1338/lightloop-ui/releases/tag/v0.1.0

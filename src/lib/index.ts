@@ -28,3 +28,5 @@ export * as route from './core/route';
 export * from './moments';
 
 export * from './glass';
+
+export * from './beam';

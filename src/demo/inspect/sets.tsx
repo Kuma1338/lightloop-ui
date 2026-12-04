@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { AtomOrbit, CommandBar, FocalDial, GlassButton, GlassDock, LensText, MOMENTS, MomentCard, OrbNav, type MomentDef } from '../../lib';
 import { GlassBoard, OrbBoard } from '../GlassBoard';
+import { BeamBoard } from '../BeamBoard';
+import { GlowBeam } from '../../lib';
 import { Showcase } from '../Showcase';
 import { MOMENT_CELL, MOMENT_COLS, MOMENT_ROWS, MomentsBoard } from '../MomentsBoard';
 import { CELLS, boardRect, type Board, type CellSpec } from './cells';
@@ -401,6 +404,114 @@ function glassLayoutChecks(board: Board): CheckResult[] {
   return out;
 }
 
+/* ───────────── border beam ───────────── */
+
+const BEAM_INFO: { key: string; n: string; zh: string; box: { x: number; y: number; w: number; h: number }; behaviour: string[] }[] = [
+  { key: 'md', n: '01', zh: '卡片 md', box: { x: 12, y: 12, w: 1256, h: 400 }, behaviour: ['两段彩色光沿卡片边框顺时针流动，一圈约 1.96 秒', '光主要在边框内侧晕开，外侧几乎没有光晕', '颜色随时间轻微漂移（±30° 色相）'] },
+  { key: 'sm', n: '02', zh: '小按钮 sm', box: { x: 12, y: 424, w: 412, h: 320 }, behaviour: ['圆形小按钮外缘的细光环转动', '光晕紧凑，只比按钮大一点'] },
+  { key: 'line', n: '03', zh: '底边 line', box: { x: 436, y: 424, w: 832, h: 320 }, behaviour: ['一团粉紫色光斑沿输入框底边从左到右游走（约 2.4 秒）', '两端淡出，中段最亮', '两侧带青、绿色的余辉'] },
+  { key: 'pulse-inner', n: '04', zh: '内呼吸', box: { x: 12, y: 756, w: 412, h: 312 }, behaviour: ['整圈彩色描边与内侧光晕一起呼吸（约 2.3 秒一次）', '各段颜色缓慢转动'] },
+  { key: 'pulse-outside', n: '05', zh: '外光晕', box: { x: 436, y: 756, w: 408, h: 312 }, behaviour: ['彩色光晕在卡片外侧向外散开并呼吸', '卡片本身保持不透明，边缘有细彩边'] },
+  { key: 'ocean', n: '06', zh: '海洋配色', box: { x: 856, y: 756, w: 412, h: 312 }, behaviour: ['md 类型 + ocean 配色：蓝、青、紫'] },
+];
+
+const BEAM_CELLS: CellSpec[] = BEAM_INFO.map((b, i) => ({
+  n: b.n,
+  key: b.key,
+  name: `GlowBeam ${b.key}`,
+  zh: b.zh,
+  col: i,
+  row: 0,
+  track: `[data-cell="${b.key}"] .bm`,
+  box: b.box,
+  behaviour: b.behaviour,
+  metrics: [],
+}));
+
+const fxOpacity = (root: HTMLElement) => Number(getComputedStyle(root.querySelector('.bm__fx') as HTMLElement).opacity);
+const beamSandbox = (size: string, colorVariant?: string): Sandbox => ({
+  render: (on) => (
+    <BeamToggle size={size} colorVariant={colorVariant} onEvent={on} />
+  ),
+  async test(root, log) {
+    const bm = root.querySelector('.bm') as HTMLElement;
+    log('组件已渲染', !!bm && !!root.querySelector('.bm__stroke'));
+    const a = bm.style.getPropertyValue('--bm-a') + bm.style.getPropertyValue('--bm-breath') + bm.style.getPropertyValue('--bm-x');
+    log('光束在动', await changes(() => bm.style.getPropertyValue('--bm-a') + bm.style.getPropertyValue('--bm-breath') + bm.style.getPropertyValue('--bm-x'), a));
+    const r = parseFloat(bm.style.getPropertyValue('--bm-r'));
+    const child = bm.firstElementChild as HTMLElement;
+    const cr = parseFloat(getComputedStyle(child).borderTopLeftRadius);
+    log('圆角自动跟随子元素', Math.abs(r - Math.min(cr, Math.min(child.offsetWidth, child.offsetHeight) / 2)) < 0.5, `${r}px`);
+    (root.querySelector('[data-toggle]') as HTMLButtonElement).click();
+    const t0 = performance.now();
+    while (Number(bm.style.getPropertyValue('--bm-k')) > 0.01 && performance.now() - t0 < 2000) await wait(40);
+    log('关闭后光束淡出', Number(bm.style.getPropertyValue('--bm-k')) <= 0.01);
+    await changes(() => root.querySelector('[data-log]')?.textContent ?? '', '', 800);
+    const ev = root.querySelector('[data-log]')?.textContent ?? '';
+    log('触发 onDeactivate', /onDeactivate/.test(ev), ev);
+    (root.querySelector('[data-toggle]') as HTMLButtonElement).click();
+    const t1 = performance.now();
+    while (Number(bm.style.getPropertyValue('--bm-k')) < 0.99 && performance.now() - t1 < 2000) await wait(40);
+    log('重新开启后淡入', Number(bm.style.getPropertyValue('--bm-k')) >= 0.99 && fxOpacity(root) > 0);
+  },
+});
+
+function BeamToggle({ size, colorVariant, onEvent }: { size: string; colorVariant?: string; onEvent: (m: string) => void }) {
+  const [on, setOn] = useState(true);
+  const [last, setLast] = useState('');
+  const box = size === 'sm' ? { width: 44, height: 44, borderRadius: 22 } : size === 'line' ? { width: 320, height: 44, borderRadius: 22 } : { width: 260, height: 130, borderRadius: 16 };
+  return (
+    <div style={{ display: 'grid', gap: 18, justifyItems: 'center' }}>
+      <GlowBeam
+        size={size as never}
+        colorVariant={colorVariant as never}
+        active={on}
+        onActivate={() => {
+          setLast('onActivate');
+          onEvent('onActivate()');
+        }}
+        onDeactivate={() => {
+          setLast('onDeactivate');
+          onEvent('onDeactivate()');
+        }}
+      >
+        <div style={{ ...box, background: '#1f1f1f', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.07)' }} />
+      </GlowBeam>
+      <button className="btn" data-toggle onClick={() => setOn((v) => !v)}>
+        {on ? '关闭光束' : '开启光束'}
+      </button>
+      <span data-log style={{ fontSize: 12, color: '#8a8f97' }}>{last}</span>
+    </div>
+  );
+}
+
+const BEAM_SANDBOXES: Record<string, Sandbox> = {
+  md: beamSandbox('md'),
+  sm: beamSandbox('sm'),
+  line: beamSandbox('line'),
+  'pulse-inner': beamSandbox('pulse-inner'),
+  'pulse-outside': beamSandbox('pulse-outside'),
+  ocean: beamSandbox('md', 'ocean'),
+};
+
+function beamLayoutChecks(board: Board): CheckResult[] {
+  const out: CheckResult[] = [];
+  board.querySelectorAll<HTMLElement>('.bm').forEach((bm) => {
+    const child = bm.firstElementChild as HTMLElement;
+    const a = boardRect(board, bm);
+    const c = boardRect(board, child);
+    const fit = Math.abs(a.w - c.w) < 1 && Math.abs(a.h - c.h) < 1;
+    const cellName = (bm.closest('[data-cell]') as HTMLElement | null)?.dataset.cell ?? bm.dataset.beam ?? '?';
+    out.push({ group: '包裹尺寸', name: cellName, status: fit ? 'pass' : 'fail', detail: fit ? '光束外框与子元素一致' : `外框 ${a.w}×${a.h}，子元素 ${c.w}×${c.h}` });
+  });
+  const bad: string[] = [];
+  board.querySelectorAll<HTMLElement>('.bm').forEach((bm) => {
+    if (/NaN|undefined/.test(bm.getAttribute('style') ?? '')) bad.push(bm.dataset.beam ?? '?');
+  });
+  out.push({ group: '渲染', name: '样式中出现 NaN / undefined', status: bad.length ? 'fail' : 'pass', detail: bad.length ? bad.join('、') : '无' });
+  return out;
+}
+
 export const INSPECT_SETS: Record<string, InspectSet> = {
   halo: {
     id: 'halo',
@@ -449,5 +560,17 @@ export const INSPECT_SETS: Record<string, InspectSet> = {
     board: (clock) => <OrbBoard clock={clock} />,
     sandboxes: GLASS_SANDBOXES,
     layoutChecks: glassLayoutChecks,
+  },
+  beam: {
+    id: 'beam',
+    title: '第四集 · 边框光束',
+    refUrl: './reference/beam.mp4',
+    loop: 4.6,
+    zoomBase: 0.8,
+    cells: BEAM_CELLS,
+    boardSelector: '.bb',
+    board: (clock) => <BeamBoard clock={clock} />,
+    sandboxes: BEAM_SANDBOXES,
+    layoutChecks: beamLayoutChecks,
   },
 };

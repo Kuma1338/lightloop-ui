@@ -24,3 +24,4 @@ export { subscribe, now } from './core/clock';
 export * as route from './core/route';
 export * from './moments';
 export * from './glass';
+export * from './beam';

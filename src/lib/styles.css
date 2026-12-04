@@ -1257,3 +1257,106 @@
   outline: 2px solid #4f8dff;
   outline-offset: 3px;
 }
+
+/* ───────────────────────── glow beam ───────────────────────── */
+
+.bm {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  border-radius: var(--bm-r);
+}
+.bm > :first-child {
+  position: relative;
+  z-index: 1;
+}
+.bm__fx {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--bm-r);
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--bm-k, 1);
+  filter: hue-rotate(var(--bm-hue, 0deg)) saturate(var(--bm-sat)) brightness(var(--bm-bright));
+}
+/* a ring of paint: the element's border band, width = padding */
+.bm__stroke,
+.bm__inner > i,
+.bm__bloom > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bm-paint);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* thin coloured stroke riding the border */
+.bm__stroke {
+  padding: var(--bm-stroke);
+  opacity: var(--bm-so);
+}
+/* glow that stays inside the element (blur on the wrapper, ring on the child) */
+.bm__clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.bm__inner {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  filter: blur(var(--bm-inner-blur));
+  opacity: var(--bm-io);
+  mix-blend-mode: screen;
+}
+.bm__inner > i {
+  padding: var(--bm-inner);
+}
+/* halo outside the element */
+.bm__bloom {
+  position: absolute;
+  inset: calc(var(--bm-bloom) * -0.35);
+  border-radius: calc(var(--bm-r) + var(--bm-bloom) * 0.35);
+  filter: blur(var(--bm-bloom));
+  opacity: var(--bm-bo);
+}
+.bm__bloom > i {
+  padding: calc(var(--bm-bloom) * 0.6);
+}
+
+/* line: a glow travelling along the bottom edge */
+.bm--line .bm__stroke,
+.bm--line .bm__inner > i,
+.bm--line .bm__bloom > i {
+  background: var(--bm-line);
+}
+.bm--line .bm__fx {
+  opacity: calc(var(--bm-k, 1) * var(--bm-edge, 1));
+}
+.bm--line .bm__inner > i {
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* pulse: the whole ring breathes */
+.bm--pulse-inner .bm__fx,
+.bm--pulse-outside .bm__fx {
+  opacity: calc(var(--bm-k, 1) * var(--bm-breath, 1));
+}
+.bm--pulse-outside .bm__fx {
+  z-index: 0;
+}
+.bm--pulse-outside .bm__bloom {
+  inset: calc(var(--bm-bloom) * -0.8);
+  border-radius: calc(var(--bm-r) + var(--bm-bloom) * 0.8);
+}
+.bm--pulse-outside .bm__bloom > i {
+  padding: var(--bm-bloom);
+}
+
+.bm--light .bm__inner {
+  mix-blend-mode: multiply;
+}

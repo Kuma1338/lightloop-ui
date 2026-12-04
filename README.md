@@ -20,23 +20,31 @@
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top">
+<td width="50%" align="center" valign="top">
 <a href="https://kuma1338.github.io/lightloop-ui/"><img src="docs/showcase.gif" alt="第一集：光之巡游" width="100%" /></a>
 <br /><b>01 · 光之巡游</b>
 <br /><sub>9 个发光控件，一束光沿着它们的轮廓循环巡游</sub>
 <br /><sub><a href="https://kuma1338.github.io/lightloop-ui/">演示</a> · <a href="#第一集光之巡游">文档</a></sub>
 </td>
-<td width="33%" align="center" valign="top">
+<td width="50%" align="center" valign="top">
 <a href="https://kuma1338.github.io/lightloop-ui/?set=moments"><img src="docs/moments.gif" alt="第二集：36 个微交互" width="100%" /></a>
 <br /><b>02 · 36 个微交互</b>
 <br /><sub>单色 SVG 微交互：切换、单次动画、加载、数值</sub>
 <br /><sub><a href="https://kuma1338.github.io/lightloop-ui/?set=moments">演示</a> · <a href="#第二集36-个微交互">文档</a></sub>
 </td>
-<td width="33%" align="center" valign="top">
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
 <a href="https://kuma1338.github.io/lightloop-ui/?set=glass"><img src="docs/glass.gif" alt="第三集：液态玻璃" width="100%" /></a>
 <br /><b>03 · 液态玻璃</b>
 <br /><sub>WebGL 实时折射、色散的 7 个玻璃组件</sub>
 <br /><sub><a href="https://kuma1338.github.io/lightloop-ui/?set=glass">演示</a> · <a href="#第三集液态玻璃">文档</a></sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="https://kuma1338.github.io/lightloop-ui/?set=beam"><img src="docs/beam.gif" alt="第四集：边框光束" width="100%" /></a>
+<br /><b>04 · 边框光束</b>
+<br /><sub>包住任意元素，一束彩色光沿边框流动</sub>
+<br /><sub><a href="https://kuma1338.github.io/lightloop-ui/?set=beam">演示</a> · <a href="#第四集边框光束">文档</a></sub>
 </td>
 </tr>
 </table>
@@ -48,6 +56,7 @@
 - [第一集：光之巡游](#第一集光之巡游)
 - [第二集：36 个微交互](#第二集36-个微交互)
 - [第三集：液态玻璃](#第三集液态玻璃)
+- [第四集：边框光束](#第四集边框光束)
 - [主题定制](#主题定制)
 - [逐帧还原工具链](#逐帧还原工具链)
 - [开发](#开发)
@@ -59,7 +68,7 @@
 |  |  |
 | --- | --- |
 | 🎬 **逐帧还原** | 每个控件的状态切换时刻、动画曲线都从参考视频逐帧测量，自带对照工具和“逐个检查”页面 |
-| 🧩 **真组件，不是动画** | 52 个组件（9 + 36 + 7），受控 / 非受控两种写法，键盘操作与读屏语义（ARIA） |
+| 🧩 **真组件，不是动画** | 53 个组件（9 + 36 + 7 + 1 个五种形态的边框光束），受控 / 非受控两种写法，键盘操作与读屏语义（ARIA） |
 | ⏱ **确定性时钟** | 整页只有一个 `requestAnimationFrame`，所有过渡跟随舞台时钟，可暂停、可拖动、可逐帧截图 |
 | 🔮 **WebGL 玻璃** | 折射、放大、色散、高光全部在着色器里实时计算；不支持 WebGL 时自动降级为磨砂 |
 | 🪶 **零运行时依赖** | 只需要 React ≥ 18；JS 约 40 KB gzip，CSS 约 5 KB gzip |
@@ -219,6 +228,36 @@ import { GlassDock, GlassButton, FocalDial, OrbNav } from 'lightloop-ui';
 | `AtomOrbit` | 发光原子核与三条带刻度的轨道 | 纯展示 |
 | `OrbNav` / `PlasmaOrb` | 深色导航栏，玻璃球内光丝流动 | `aria-current` 标记当前项 |
 
+## 第四集：边框光束
+
+`GlowBeam` 包住任意卡片、按钮或输入框，一束彩色光沿着它的边框流动；圆角自动从子元素读取，开关时平滑淡入淡出。
+
+```tsx
+import { GlowBeam } from 'lightloop-ui';
+
+<GlowBeam size="md">            {/* 卡片：两段光沿边框转圈 */}
+  <Card />
+</GlowBeam>
+<GlowBeam size="line" colorVariant="ocean">  {/* 输入框：光斑沿底边游走 */}
+  <SearchInput />
+</GlowBeam>
+<GlowBeam size="pulse-outside" active={listening} onDeactivate={done}>
+  <VoicePanel />
+</GlowBeam>
+```
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `size` | `md` | 转圈类：`md` 卡片、`sm` 小按钮、`line` 底边游走；呼吸类：`pulse-inner` 内呼吸、`pulse-outside` 外光晕 |
+| `colorVariant` | `colorful` | `colorful` `mono` `ocean` `sunset` `forest` `candy` `ice` `gold`；或用 `colors` 传入自己的色标 |
+| `theme` | `dark` | `dark` / `light` |
+| `duration` | 1.96 / 2.4 / 2.3 | 一圈或一次呼吸的秒数 |
+| `active` | `true` | 关掉时淡出，打开时淡入；配合 `onActivate` / `onDeactivate` |
+| `strength` / `brightness` / `glowSize` / `hueRange` | `1` / `1.3` / `1` / `30` | 强度、亮度、光晕大小、色相漂移角度（只影响光，不影响内容） |
+| `borderRadius` | 自动 | 不填时读取第一个子元素的圆角 |
+
+和其他组件一样，光束跟随舞台时钟：放进 `LightStage` 可以暂停、拖动、逐帧截图。演示站的 [`?set=beam`](https://kuma1338.github.io/lightloop-ui/?set=beam) 有可以调参数的试验台。
+
 ## 主题定制
 
 所有颜色和字体都是 CSS 变量，可以全局覆盖，也可以只改某一个控件：
@@ -263,7 +302,7 @@ node tools/capture.mjs --out .compare/seq --from 0 --to 5.9 --step 0.1
 node tools/compare.mjs --ref reference/frames --ours .compare/ours --out .compare/report
 ```
 
-参考视频不在仓库里。本地开发时把它们放到 `reference/halo.mp4`、`moments.mp4`、`glass.mp4`、`orb.mp4`，检查页会自动加载；线上演示站可以在页面里选择本地视频文件。
+参考视频不在仓库里。本地开发时把它们放到 `reference/halo.mp4`、`moments.mp4`、`glass.mp4`、`orb.mp4`、`beam.mp4`，检查页会自动加载；线上演示站可以在页面里选择本地视频文件。
 
 </details>
 
@@ -281,17 +320,18 @@ npm run build      # 构建组件库 dist/ 与演示站 site/
 
 ## 致谢与声明
 
-灵感来自 [@guanmo_ai](https://x.com/guanmo_ai) 的 “UI Moments” 系列（[*Halo*](https://x.com/guanmo_ai/status/2128362845935157712)、[36 个微交互](https://x.com/guanmo_ai/status/2128463722331177437)），以及 [@VaneAILab 的液态玻璃小交互](https://x.com/VaneAILab/status/2128352946853429381) 与 [@MONABLIZUIUX 的玻璃球导航](https://x.com/MONABLIZUIUX/status/2128401988773728405)。本项目是对这些视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材，名称、文案与品牌元素也都换成了自己的。
+灵感来自 [@guanmo_ai](https://x.com/guanmo_ai) 的 “UI Moments” 系列（[*Halo*](https://x.com/guanmo_ai/status/2128362845935157712)、[36 个微交互](https://x.com/guanmo_ai/status/2128463722331177437)），[@VaneAILab 的液态玻璃小交互](https://x.com/VaneAILab/status/2128352946853429381)、[@MONABLIZUIUX 的玻璃球导航](https://x.com/MONABLIZUIUX/status/2128401988773728405)，以及 [Libraries.dev 的 Border Beam](https://libraries.dev/beam)（MIT，作者 Jakub Antalik）。本项目是对这些视觉效果和交互节奏的独立实现：代码从零写起，没有使用原作的源码或素材，名称、文案与品牌元素也都换成了自己的。
 
 ---
 
 ## English
 
-**Lightloop UI** is a React component library in three sets, each recreated frame-by-frame from a reference clip:
+**Lightloop UI** is a React component library in four sets, each recreated frame-by-frame from a reference:
 
 1. **Halo** — nine glowing, fully interactive controls (switch, search, upload, slider, holo pass, stepper, rating, segmented control, focus timer) plus `LightStage`, which sends comets of light along each control's outline and between them.
 2. **Moments** — 36 monochrome SVG micro-interactions (toggles, one-shot cycles, loaders, value controls) driven by one `Moment` component.
 3. **Liquid glass** — `GlassDock`, `CommandBar`, `FocalDial`, `LensText`, `GlassButton`, `AtomOrbit`, `OrbNav` / `PlasmaOrb`, with refraction, magnification and dispersion computed in a WebGL shader (frosted fallback).
+4. **Border beam** — `GlowBeam` wraps any element and runs a coloured beam along its border: `md`, `sm`, `line`, `pulse-inner`, `pulse-outside`, eight palettes, fade in/out.
 
 ```bash
 npm i github:Kuma1338/lightloop-ui
@@ -307,7 +347,7 @@ import 'lightloop-ui/style.css';
 - Themeable through CSS custom properties (`--ll-c1 … --ll-c6`, fonts, per-control sizes).
 - Ships the fidelity tooling: a per-component inspector (`?inspect`) that plays the reference clip and the replica on one timeline with side-by-side / overlay / difference / wipe views, plus `tools/capture.mjs` and `tools/compare.mjs`.
 
-Independent implementation inspired by [@guanmo_ai](https://x.com/guanmo_ai), [@VaneAILab](https://x.com/VaneAILab/status/2128352946853429381) and [@MONABLIZUIUX](https://x.com/MONABLIZUIUX/status/2128401988773728405) — no original code or assets.
+Independent implementation inspired by [@guanmo_ai](https://x.com/guanmo_ai), [@VaneAILab](https://x.com/VaneAILab/status/2128352946853429381), [@MONABLIZUIUX](https://x.com/MONABLIZUIUX/status/2128401988773728405) and [Libraries.dev Border Beam](https://libraries.dev/beam) — no original code or assets.
 
 <div align="center">
 <br />

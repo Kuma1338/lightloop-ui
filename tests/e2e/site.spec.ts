@@ -218,3 +218,38 @@ for (const set of ['glass', 'orb'] as const) {
     expect(await layout.locator('.ins-results li.is-fail').allInnerTexts()).toEqual([]);
   });
 }
+
+test('beam page: playground works and no overflow', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('/?set=beam');
+  await expect(page.locator('.bb .bm')).toHaveCount(6);
+  const stage = page.locator('.bs-stage .bm');
+  await expect(stage).toHaveAttribute('data-beam', 'md');
+  await page.getByRole('radio', { name: '底边 line' }).click();
+  await expect(stage).toHaveAttribute('data-beam', 'line');
+  await page.getByRole('button', { name: '关闭光束' }).click();
+  await expect(page.locator('.bs-log')).toHaveText('onDeactivate()', { timeout: 3000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test('beam inspector: self-tests and layout checks pass', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one run is enough');
+  test.setTimeout(120_000);
+  await page.goto('/?inspect&set=beam');
+  const tabs = page.locator('.ins-tabs [role=tab]');
+  await expect(tabs).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    await tabs.nth(i).click();
+    const card = page.locator('.ins-card').filter({ hasText: '单独操作' });
+    await card.getByRole('button', { name: '运行自动测试' }).click();
+    await expect(card.getByRole('button', { name: '运行自动测试' })).toBeEnabled({ timeout: 30_000 });
+    expect(await card.locator('.ins-results li.is-fail').allInnerTexts(), await tabs.nth(i).innerText()).toEqual([]);
+  }
+  const layout = page.locator('.ins-card').filter({ hasText: '整板布局检查' });
+  await layout.getByRole('button', { name: '重新检查' }).click();
+  await expect(layout.locator('.ins-results li').first()).toBeVisible();
+  expect(await layout.locator('.ins-results li.is-fail').allInnerTexts()).toEqual([]);
+});

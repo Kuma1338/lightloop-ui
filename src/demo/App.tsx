@@ -4,20 +4,23 @@ import { Gallery } from './Gallery';
 import { Inspect } from './inspect/Inspect';
 import { MomentsBoard } from './MomentsBoard';
 import { GlassBoard, OrbBoard } from './GlassBoard';
+import { BeamBoard } from './BeamBoard';
 import { MomentsSite } from './MomentsSite';
 import { GlassSite } from './GlassSite';
+import { BeamSite } from './BeamSite';
 import { useFitScale } from './useFitScale';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
 const INSPECT = params.has('inspect');
 const SET_PARAM = params.get('set');
-const SET = SET_PARAM === 'moments' || SET_PARAM === 'glass' || SET_PARAM === 'orb' ? SET_PARAM : 'halo';
+const SET = SET_PARAM === 'moments' || SET_PARAM === 'glass' || SET_PARAM === 'orb' || SET_PARAM === 'beam' ? SET_PARAM : 'halo';
 const T0 = Number(params.get('t') ?? 0) || 0;
 
 export function App() {
   if (CAPTURE) {
     if (SET === 'glass') return <div className="capture" style={{ width: 1280, height: 1080 }}><GlassBoard timeOffset={T0} /></div>;
+    if (SET === 'beam') return <div className="capture" style={{ width: 1280, height: 1080 }}><BeamBoard timeOffset={T0} /></div>;
     if (SET === 'orb') return <div className="capture" style={{ width: 836, height: 718 }}><OrbBoard timeOffset={T0} /></div>;
     return <div className="capture">{SET === 'moments' ? <MomentsBoard timeOffset={T0} /> : <Showcase mode="film" timeOffset={T0} />}</div>;
   }
@@ -26,8 +29,15 @@ export function App() {
 }
 
 function SetSwitch() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // keep the current episode visible when the switch scrolls sideways (phones)
+    const el = ref.current?.querySelector('[aria-checked="true"]') as HTMLElement | null;
+    const box = ref.current;
+    if (el && box) box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
+  }, []);
   return (
-    <div className="seg set-switch" role="radiogroup" aria-label="合集">
+    <div className="seg set-switch" role="radiogroup" aria-label="合集" ref={ref}>
       <a role="radio" aria-checked={SET === 'halo'} href="./" className="seg-link">
         第一集 · 光之巡游
       </a>
@@ -37,6 +47,9 @@ function SetSwitch() {
       <a role="radio" aria-checked={SET === 'glass' || SET === 'orb'} href="?set=glass" className="seg-link">
         第三集 · 液态玻璃
       </a>
+      <a role="radio" aria-checked={SET === 'beam'} href="?set=beam" className="seg-link">
+        第四集 · 边框光束
+      </a>
     </div>
   );
 }
@@ -44,6 +57,7 @@ function SetSwitch() {
 function Site() {
   if (SET === 'moments') return <MomentsSite setSwitch={<SetSwitch />} />;
   if (SET === 'glass' || SET === 'orb') return <GlassSite setSwitch={<SetSwitch />} />;
+  if (SET === 'beam') return <BeamSite setSwitch={<SetSwitch />} />;
   return <HaloSite />;
 }
 
